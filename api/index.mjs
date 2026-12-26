@@ -12,7 +12,7 @@ export function createHandler({store,origin,secure=true}){
  const send=(status,obj,extra={})=>{res.writeHead(status,{...headers,...extra});res.end(JSON.stringify(obj))};
  try{
  const u=new URL(req.url,origin),route=u.pathname==='/api/index'?'/api/'+(u.searchParams.get('route')??''):u.pathname;const method=req.method;
- if(method==='GET'&&route==='/api/health'){await store.load();return send(200,{ready:true})}
+ if(method==='GET'&&route==='/api/health'){return send(200,{configured:true})}
  if(method==='POST'&&req.headers.origin!==origin)throw err(403,'Origem não autorizada.');
  if(method==='POST'&&route==='/api/login'){
   const b=await body(req);if(typeof b.email!=='string'||b.email.length>200||typeof b.password!=='string'||b.password.length>128)throw err(400,'Credenciais inválidas.');
