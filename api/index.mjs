@@ -20,7 +20,7 @@ export function createHandler({store,origin,secure=true,cronSecret='',fetchBank=
   if(!reserved)return {status:'recent'};
   try{
    const snapshot=await fetchBank(c);
-   return await store.update(s=>{if(s.banking?.version!==c.version)throw err(409,'Conexão alterada durante a sincronização.');const added=mergeSnapshot(s,snapshot);bankAudit(s,'Sincronizou contas Open Finance');return {status:'synced',added}});
+   return await store.update(s=>{if(s.banking?.version!==c.version)throw err(409,'Conexão alterada durante a sincronização.');const added=mergeSnapshot(s,snapshot);bankAudit(s,'Sincronizou contas Open Finance');return {status:s.banking.status,added}});
   }catch(e){await store.update(s=>{if(s.banking?.version===c.version){s.banking.status='error';bankAudit(s,'Sincronização bancária indisponível')}});throw err(e.status??502,e.status?e.message:'Sincronização indisponível. Seus dados foram preservados.')}
  }
  return async(req,res)=>{
@@ -46,8 +46,11 @@ export function createHandler({store,origin,secure=true,cronSecret='',fetchBank=
  if(method==='POST'&&route==='/api/password'){const b=await body(req);await store.update(s=>{if(!validSession(s,token))throw err(401,'Sessão expirada.');reserveAttempt(s)});const next=await store.update(s=>changePassword(s,token,b.current,b.password));return send(200,{ok:true},{'Set-Cookie':cookie(next,secure)})}
  if(s.account.mustChange)throw err(423,'Troque a senha temporária antes de continuar.');
  if(method==='POST'&&route==='/api/bank-connect'){
-  const b=await body(req);const c=configFrom(b);
-  await store.update(s=>{if(!validSession(s,token)||s.account.mustChange)throw err(401,'Sessão expirada.');if(s.banking?.lastAttempt&&Date.now()-Date.parse(s.banking.lastAttempt)<60000)throw err(429,'Aguarde um minuto antes de reconfigurar.');s.banking=c;bankAudit(s,'Configurou conexão Open Finance')});
+  const b=await body(req);
+  await store.update(s=>{if(!validSession(s,token)||s.account.mustChange)throw err(401,'Sessão expirada.');if(s.banking?.lastAttempt&&Date.now()-Date.parse(s.banking.lastAttempt)<60000)throw err(429,'Aguarde um minuto antes de reconfigurar.');const prior=s.banking,keep=prior?.clientSecret&&!b.clientId&&!b.clientSecret;
+   const c=configFrom(keep?{...b,clientId:prior.clientId,clientSecret:prior.clientSecret}:b);
+   if(keep){c.accounts=(prior.accounts??[]).filter(a=>!a.itemKey||c.items.some(i=>hashToken(i)===a.itemKey)).map(a=>({...a,stale:true}));c.lastSync=null;}
+   s.banking=c;bankAudit(s,'Configurou conexão Open Finance')});
   const result=await syncBank(token);return send(200,result);
  }
  if(method==='POST'&&route==='/api/bank-sync')return send(200,await syncBank(token));
