@@ -26,3 +26,9 @@ A exportação autenticada gera JSON no dispositivo do titular; guarde a cópia 
 - Saúde: sim/não/sem registro por hábito, horário de dormir/acordar, peso opcional, observação; não é diagnóstico clínico.
 - Estudos: minutos, título, anotações. Revisão semanal: ganhos, dificuldades, próximo passo e nota opcional.
 - Analytics: gráficos de registros reais; sem dados inventados. Salve cada ação para refletir no painel.
+
+### Open Finance (pessoal)
+
+O Mudança usa a API de leitura do Pluggy Passport, gratuita para até cinco conexões pessoais (consulte os limites do provedor). O dono autoriza seus bancos no Passport e copia as credenciais e itemIds para Financeiro. O servidor consulta somente autenticação, item, contas e transações. Não há iniciação de pagamentos. O Client Secret nunca é retornado pela API do Mudança nem incluído no backup; fica criptografado junto ao estado privado. Revogue o acesso também no Passport ao desconectar.
+
+A atualização diária usa `CRON_SECRET` (segredo aleatório de produção) e um cron do Vercel. A atualização manual lê o último estado disponibilizado pelo provedor; não força o banco a publicar uma compra. A data inicial pode incluir até 365 dias. Atualizações posteriores reconciliam uma janela de 90 dias, sem apagar histórico; IDs de transação protegem contra duplicação dentro da mesma conexão. Reconexões com novos IDs ou lançamentos manuais exigem conferência. Pagamentos identificados de faturas e transferências internas ficam fora dos totais; classificação manual e motivo são preservados. Compras de cartão em fatura aberta contam como despesa; transações bancárias pendentes não contam. Nenhum dado externo é necessário para usar o diário.

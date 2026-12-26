@@ -14,3 +14,20 @@ test('full HTTP flow: origin, anonymous, login, forced change, CRUD, stale and r
  assert.equal((await req('logout',{})).status,200);assert.equal((await req('state')).status,401);
  }finally{server.close()}
 });
+test('bank integration is authenticated, origin-bound and secret-redacted; cron rejects unauthenticated',async()=>{
+ const initial=seedState({email:'fixture@example.test',hash:passwordHash('Fixture-password-123')});initial.account.mustChange=false;
+ const store=memoryStore(initial);let h;const server=createServer((req,res)=>h(req,res));await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+ let called=0;h=createHandler({store,origin,secure:false,cronSecret:'fixture-cron-secret',fetchBank:async()=>{called++;return {accounts:[],transactions:[],from:'2026-01-01',to:'2026-12-31'}}});
+ try{
+ let c='';const req=(path,body,extras={})=>fetch(origin+'/api/'+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':'application/json',origin}),...(c?{cookie:c}:{}),...extras},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const config={clientId:'fixture-id',clientSecret:'fixture-secret',items:['10000000-0000-4000-8000-000000000001'],from:new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())};
+ assert.equal((await req('bank-cron')).status,401);assert.equal((await req('bank-connect',config)).status,401);
+ const login=await req('login',{email:'fixture@example.test',password:'Fixture-password-123'});c=login.headers.get('set-cookie').split(';')[0];
+ assert.equal((await req('bank-connect',config,{origin:'http://evil.example'})).status,403);
+ assert.equal((await req('bank-connect',config)).status,200);assert.equal(called,1);
+ const v=await (await req('state')).json();assert.equal(v.banking.connected,true);assert.ok(!JSON.stringify(v).includes('fixture-secret'));assert.ok(!JSON.stringify(v).includes('fixture-id'));
+ assert.equal((await req('bank-sync',{})).status,200);assert.equal(called,1);
+ assert.equal((await req('bank-disconnect',{})).status,200);assert.equal((await (await req('state')).json()).banking.connected,false);
+ assert.equal((await req('bank-cron',undefined,{authorization:'Bearer fixture-cron-secret'})).status,200);assert.equal(called,1);
+ }finally{server.close()}
+});
