@@ -28,5 +28,12 @@ export function portfolio(banking={},manual=[]){
  return {rows,omitted,total:rows.reduce((n,x)=>n+x.amount,0)};
 }
 export function expectedSystems(systems,month){
- return systems.filter(s=>s.status==='active'&&(!s.start||s.start.slice(0,7)<=month)).reduce((r,s)=>({gross:r.gross+s.amount,own:r.own+Math.round(s.amount*s.share/100),count:r.count+1}),{gross:0,own:0,count:0});
+ const result={gross:0,own:0,count:0,saleGross:0,saleOwn:0,saleCount:0};
+ for(const s of systems){
+  if(s.status!=='active')continue;
+  const own=Math.round(s.amount*s.share/100),start=s.start?.slice(0,7);
+  if(s.kind==='sale'){if(start===month){result.saleGross+=s.amount;result.saleOwn+=own;result.saleCount++}}
+  else if(!start||start<=month){result.gross+=s.amount;result.own+=own;result.count++}
+ }
+ return result;
 }

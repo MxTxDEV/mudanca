@@ -15,7 +15,7 @@ test('portfolio does not count same-cofrinho investment twice; manual positions 
 });
 test('recurring forecast counts active contracts only, adjusts share',()=>{
  const rows=[{amount:20000,share:50,status:'active',start:'2027-01-01'},{amount:10000,share:100,status:'paused',start:'2026-01-01'}];
- assert.deepEqual(expectedSystems(rows,'2027-01'),{gross:20000,own:10000,count:1});assert.equal(expectedSystems(rows,'2026-12').count,0);
+ assert.deepEqual(expectedSystems(rows,'2027-01'),{gross:20000,own:10000,count:1,saleGross:0,saleOwn:0,saleCount:0});assert.equal(expectedSystems(rows,'2026-12').count,0);
 });
 test('legacy state can save and update plan, monthly commitments and contract without exposing secrets',()=>{
  const s=seedState({email:'fixture@fixture.test',hash:passwordHash('fixture-password-long')});
@@ -26,4 +26,17 @@ test('legacy state can save and update plan, monthly commitments and contract wi
  mutate(s,{entity:'systems',op:'save',data:{name:'Demo',amount:20000,share:50,day:5,start:'2027-01-01',status:'active'}});
  mutate(s,{entity:'positions',op:'save',data:{name:'Demo',bank:'Fixture',amount:10000}});
  const v=visible(s);assert.equal(v.financialPlan.salary,400000);assert.equal(v.commitments['2027-01'].amount,200000);assert.equal(v.systems.length,1);assert.equal(v.positions.length,1);assert.equal(v.account,undefined);
+});
+
+test('one-time sale appears only in receipt month; old contracts continue recurring',()=>{
+ const rows=[{amount:20000,share:50,status:'active',start:'2027-01-01'},{kind:'sale',amount:100000,share:40,status:'active',start:'2027-02-15'},{kind:'sale',amount:5000,share:100,status:'paused',start:'2027-02-24'}];
+ assert.deepEqual(expectedSystems(rows,'2027-02'),{gross:20000,own:10000,count:1,saleGross:100000,saleOwn:40000,saleCount:1});
+ assert.equal(expectedSystems(rows,'2027-03').saleOwn,0);assert.equal(expectedSystems(rows,'2027-03').own,10000);assert.equal(expectedSystems(rows,'2027-01').saleCount,0);
+});
+test('server validates type and accepts sale without monthly day',()=>{
+ const s=seedState({email:'fixture@fixture.test',hash:passwordHash('fixture-password-long')});
+ const d={kind:'sale',name:'Demo sale',amount:100000,share:50,start:'2027-02-28',status:'active'};
+ mutate(s,{entity:'systems',op:'save',data:d});assert.equal(s.systems[0].kind,'sale');assert.equal(s.systems[0].day,28);
+ assert.throws(()=>mutate(s,{entity:'systems',op:'save',data:{...d,kind:'invalid'}}),{status:400});
+ mutate(s,{entity:'systems',op:'save',data:{...d,id:s.systems[0].id,kind:'monthly',day:10}});assert.equal(s.systems[0].kind,'monthly');
 });
