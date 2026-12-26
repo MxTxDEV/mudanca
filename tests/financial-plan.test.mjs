@@ -1,0 +1,29 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {budgetBucket,planFor,portfolio,expectedSystems} from '../public/financial-plan.mjs';
+import {seedState,passwordHash,mutate,visible} from '../lib/core.mjs';
+test('budget maps food out, essential, leisure and unknown conservatively',()=>{
+ assert.equal(budgetBucket({category:'Eating out'}),'snacks');
+ assert.equal(budgetBucket({category:'Pix'}),'review');
+ assert.equal(budgetBucket({category:'Groceries'}),'essential');
+ assert.equal(budgetBucket({category:'Shopping'}),'optional');
+ const b=planFor({salary:400000,monthlyTarget:120000},[{category:'Eating out',amount:25000,type:'expense'},{category:'Eating out',amount:90000,type:'expense',excluded:true}],x=>!x.excluded,200000);
+ assert.equal(b.limits.snacks,20000);assert.equal(b.over,5000);assert.equal(b.recommended,0);assert.equal(b.shortfall,20000);
+});
+test('portfolio does not count same-cofrinho investment twice; manual positions distinct',()=>{
+ const p=portfolio({accounts:[{type:'BANK',itemKey:'a',bank:'Fixture',reserves:[{name:'Reserva',amount:10000}]}],investmentGroups:[{itemKey:'a',bank:'Fixture',positions:[{name:'Duplicate',balance:10000}]},{itemKey:'b',bank:'Other',positions:[{name:'CDB',balance:2500}]}]},[{name:'External',bank:'Third',amount:200}]);
+ assert.equal(p.total,12700);assert.equal(p.omitted.length,1);
+});
+test('recurring forecast counts active contracts only, adjusts share',()=>{
+ const rows=[{amount:20000,share:50,status:'active',start:'2027-01-01'},{amount:10000,share:100,status:'paused',start:'2026-01-01'}];
+ assert.deepEqual(expectedSystems(rows,'2027-01'),{gross:20000,own:10000,count:1});assert.equal(expectedSystems(rows,'2026-12').count,0);
+});
+test('legacy state can save and update plan, monthly commitments and contract without exposing secrets',()=>{
+ const s=seedState({email:'fixture@fixture.test',hash:passwordHash('fixture-password-long')});
+ const profile={salary:400000,goal:10000000,monthlyTarget:100000,essentialsMonthly:160000,essential:40,snacks:5,optional:5,buffer:5};
+ mutate(s,{entity:'financialPlan',op:'save',data:profile});
+ assert.throws(()=>mutate(s,{entity:'financialPlan',op:'save',data:{...profile,essential:99}}),{status:400});
+ mutate(s,{entity:'commitments',op:'save',data:{month:'2027-01',amount:200000,notes:'estimate'}});
+ mutate(s,{entity:'systems',op:'save',data:{name:'Demo',amount:20000,share:50,day:5,start:'2027-01-01',status:'active'}});
+ mutate(s,{entity:'positions',op:'save',data:{name:'Demo',bank:'Fixture',amount:10000}});
+ const v=visible(s);assert.equal(v.financialPlan.salary,400000);assert.equal(v.commitments['2027-01'].amount,200000);assert.equal(v.systems.length,1);assert.equal(v.positions.length,1);assert.equal(v.account,undefined);
+});
