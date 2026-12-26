@@ -18,12 +18,13 @@ test('API reads authorized item, account, pages only; preserves manual categorie
  const mock=async(url,opts)=>{calls.push([url,opts]);const u=new URL(url);assert.equal(u.origin,'https://api.pluggy.ai');if(u.pathname==='/auth')return Response.json({apiKey:'fixture-key'});
  assert.equal(opts.headers['X-API-KEY'],'fixture-key');
  if(u.pathname.startsWith('/items/'))return Response.json({status:'UPDATED',connector:{name:'Fixture'}});
+ if(u.pathname==='/loans')return Response.json({results:[{productName:'Fixture loan',contractAmount:1000,CET:0.29,payments:{contractOutstandingBalance:500},installments:{paidInstallments:2,dueInstallments:2}}],totalPages:1});
  if(u.pathname==='/v2/investments')return Response.json({results:[{name:'Fixture CDB',balance:100.25,currencyCode:'BRL',status:'ACTIVE'}],next:null});
  if(u.pathname==='/bills')return Response.json({results:[{dueDate:date,totalAmount:500,totalAmountCurrencyCode:'BRL',minimumPaymentAmount:50,payments:[]}],totalPages:1});
  if(u.pathname==='/accounts')return Response.json({results:[{id:account,type:'CREDIT',name:'Card',balance:12.35}],totalPages:1});
  if(u.searchParams.has('after'))return Response.json({results:[{...tx,id:'30000000-0000-4000-8000-000000000002'}],next:null});
  return Response.json({results:[tx],next:'?accountId='+account+'&after=abc'})};
- const snap=await fetchSnapshot(c,mock,date);assert.equal(snap.transactions.length,2);assert.equal(calls.length,7);assert.equal(snap.investmentGroups[0].positions[0].balance,10025);assert.equal(snap.accounts[0].bills[0].amount,50000);
+ const snap=await fetchSnapshot(c,mock,date);assert.equal(snap.transactions.length,2);assert.equal(calls.length,8);assert.equal(snap.loanGroups[0].loans[0].outstanding,50000);assert.equal(snap.loanGroups[0].loans[0].cet,0.29);assert.equal(snap.investmentGroups[0].positions[0].balance,10025);assert.equal(snap.accounts[0].bills[0].amount,50000);
  const s=seedState({email:'fixture@example.test',hash:passwordHash('fixture-password-123')});s.banking=c;
  assert.equal(mergeSnapshot(s,snap),2);const id=s.finance[0].id;mutate(s,{entity:'finance',op:'save',data:{id,category:'Alimentação',reason:'Café',excluded:false}});
  assert.equal(mergeSnapshot(s,snap),0);assert.equal(s.finance[0].reason,'Café');assert.equal(s.finance[0].category,'Alimentação');
