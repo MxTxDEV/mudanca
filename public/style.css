@@ -253,3 +253,11 @@ button,a{touch-action:manipulation}
 @media(max-width:900px){.health-explorer{grid-template-columns:1fr 1fr}.health-quick-grid{grid-template-columns:1fr 1fr}.health-explorer .section-head{flex-wrap:wrap}}
 @media(max-width:700px){.health-date .shelf{width:100%;gap:6px;justify-content:space-between}.health-date input{width:100%;max-width:165px;min-width:0}.health-explorer{grid-template-columns:1fr}.body-stage{min-height:270px}.muscle-model{max-height:400px;width:min(100%,250px)}.health-tabs button{font-size:11px;gap:4px;flex:1 1 42%}.health-quick-grid{gap:8px}.health-quick{padding:10px;gap:7px}.health-quick .category-icon{height:32px;width:32px}.health-quick>svg{display:none}.health-quick strong{font-size:12px}.health-habit-grid{grid-template-columns:1fr}.series-row{flex-wrap:wrap;gap:6px}.series-row .grow{min-width:90px}.workout-exercise-instruction{grid-template-columns:1fr}.workout-list-row .badge{white-space:normal}.workout-session .section-head{flex-wrap:wrap}.workout-exercise{padding:12px}.exercise-library{max-height:unset}.body-switch{justify-content:stretch}.body-switch button{flex:1}.health-tabs{flex-wrap:wrap}.health-workout-actions>*{flex:1 1 46%;white-space:normal}}
 @media(prefers-reduced-motion:reduce){.muscle-model{animation:none!important}}
+
+/* Page-level wayfinding from the Cérebro gallery: low-friction shortcuts to major cards. */
+.page-section-index{display:flex;align-items:center;gap:9px;min-width:0;overflow:hidden;padding:8px 10px;margin:-7px 0 16px;border:1px solid var(--line);border-radius:13px;background:var(--shell)}
+.page-section-label{flex:none;font-size:9px;font-weight:760;letter-spacing:.11em;color:var(--muted);padding:0 4px}
+.page-section-links{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;min-width:0;align-items:center}
+.page-section-link{white-space:nowrap;font-size:11px;font-weight:620;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--card);color:var(--ink);transition:background .2s}
+.page-section-link:hover{background:var(--panel)}main .card{scroll-margin-top:145px}.section-highlight{outline:2px solid var(--chart2);outline-offset:2px}
+@media(max-width:700px){.page-section-index{padding:6px;margin-bottom:12px;gap:5px}.page-section-label{font-size:9px}.page-section-link{font-size:11px;min-height:32px}main .card{scroll-margin-top:85px}}
