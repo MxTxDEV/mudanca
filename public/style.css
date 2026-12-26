@@ -350,3 +350,28 @@ button,a{touch-action:manipulation}
 @media(min-width:1101px){.menu{gap:2px}.menu a{padding-inline:9px;gap:6px;font-size:12px}}
 @media(max-width:1100px){.planner-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.planner-dashboard{grid-template-columns:1fr}.planner-schedule-row{grid-template-columns:32px 30px minmax(0,1fr) auto;gap:5px}.planner-schedule-tools{gap:3px}.planner-schedule-tools .icon-btn{padding:0 5px}}
+/* Detailed medical-atlas artwork and regional selection */
+.body-stage:has(.anatomical-model){min-height:420px;background:radial-gradient(ellipse at 50% 45%,#f8f6f0,#e5e8e4 78%);overflow:hidden}
+.muscle-model.anatomical-model{width:min(100%,350px);height:auto;max-height:550px;filter:drop-shadow(0 13px 12px #243a3529)}
+.atlas-zone path{fill:transparent;stroke:transparent;stroke-width:1.5;pointer-events:all;transition:fill .18s ease,stroke .18s ease}
+.atlas-zone.active path{fill:#21bfa5;fill-opacity:.31;stroke:#62f1d3;stroke-width:2;filter:drop-shadow(0 0 3px #21bfa544)}
+.atlas-zone[data-act]:hover path,.atlas-zone[data-act]:focus-visible path{fill:#21bfa5;fill-opacity:.24;stroke:#effff8;stroke-width:2;filter:none}
+.atlas-credit a,.workout-muscle-preview a,.health-info-note a{text-decoration:underline;text-underline-offset:3px}
+.atlas-credit{font-size:10px;margin-top:7px;line-height:1.5}
+.workout-muscle-preview .anatomical-model{width:100px;max-height:200px;flex-shrink:0;background:#f5f4ef;border-radius:12px;padding:5px}
+.care-stack{display:grid;align-content:start;gap:16px}
+.care-period{margin:15px 0 8px}
+.care-step{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.care-step-main{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0}
+.care-step-main .category-icon{flex-shrink:0}
+.care-step h3{font-size:14px;margin-bottom:3px}
+.care-step .choice{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:4px}
+.care-journal-text{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.care-tip{border:1px solid var(--line);border-radius:16px;background:var(--shell);padding:16px;display:grid;gap:9px;align-content:start}
+.care-tip p{font-size:13px;color:var(--muted)}
+.care-history{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;margin:13px 0}
+.care-day-cell{border:1px solid var(--line);border-radius:10px;padding:9px 3px;display:grid;gap:3px;text-align:center;color:var(--ink);transition:transform .15s}
+.care-day-cell:hover{transform:translateY(-2px)}.care-day-cell.selected{outline:2px solid var(--accent);outline-offset:1px}
+.care-day-cell span,.care-day-cell small{font-size:10px}.care-day-cell strong{font-size:17px}
+@media(max-width:1000px){.care-step{align-items:flex-start;flex-direction:column}.care-step .choice{padding-left:48px}.care-history{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:700px){.body-stage:has(.anatomical-model){min-height:380px}.muscle-model.anatomical-model{width:min(100%,320px);max-height:500px}.care-step .choice{padding-left:0;justify-content:flex-start}.care-history{gap:5px}.care-day-cell{padding:8px 0}.health-tabs button{flex:1 1 45%}}

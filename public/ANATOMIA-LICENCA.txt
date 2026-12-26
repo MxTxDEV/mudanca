@@ -1,0 +1,7 @@
+Ilustração-base: “Vue antérieure et postérieure des muscles du corps de l'homme.jpg”
+Autor: Homme en Noir (Wikimedia Commons), 10/11/2017.
+Fonte: https://commons.wikimedia.org/wiki/File:Vue_ant%C3%A9rieure_et_post%C3%A9rieure_des_muscles_du_corps_de_l%27homme.jpg
+Licença: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+Alterações nesta aplicação: conversão para WebP; recorte de apresentação em SVG, destaque aproximado das regiões musculares e rótulos em português. As adaptações da ilustração mantêm CC BY-SA 4.0.
+O mapa é uma referência educativa de musculatura, não exame médico ou representação individual.
