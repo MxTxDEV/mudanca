@@ -48,3 +48,19 @@ test('period navigation rolls year forward and back, chart forecasts selected ye
  assert.equal(year.length,12);assert.equal(year[1].saleOwn,50000);assert.equal(year[2].saleOwn,0);assert.equal(year[2].own,10000);
  assert.equal(systemsInMonth(rows,'2027-01').length,1);assert.equal(systemsInMonth(rows,'2027-02').length,2);assert.equal(systemsInMonth(rows,'2027-03',true).length,2);
 });
+
+test('trend keeps imported refunds separate and includes physical cash once',async()=>{
+ const {financeSeries,expenseGroups,lastMonths,paymentMethods}=await import('../public/financial-plan.mjs');
+ const rows=[{date:'2027-01-03',type:'expense',amount:2500,category:'Lanches',method:'cash'},{date:'2027-01-04',type:'income',amount:5000,category:'Venda',method:'cash'},{date:'2027-01-05',type:'income',amount:900,card:true},{date:'2027-01-06',type:'expense',amount:2500,excluded:true,category:'Lanches'}];
+ assert.deepEqual(financeSeries(rows,['2027-01'],x=>!x.excluded),[{month:'2027-01',income:5000,expense:2500,creditRefund:900,count:3}]);
+ assert.deepEqual(expenseGroups(rows,x=>!x.excluded),[['Lanches',2500]]);
+ assert.deepEqual(lastMonths('2027-01',2),['2026-12','2027-01']);assert.equal(paymentMethods.cash,'Dinheiro físico');
+});
+test('manual cash payment method persists and validation rejects unknown method',()=>{
+ const s=seedState({email:'fixture@fixture.test',hash:passwordHash('fixture-password-long')});
+ const d={type:'expense',title:'Café teste',amount:700,category:'Lanches',date:'2027-01-08',method:'cash'};
+ mutate(s,{entity:'finance',op:'save',data:d});assert.equal(visible(s).finance[0].method,'cash');
+ assert.throws(()=>mutate(s,{entity:'finance',op:'save',data:{...d,method:'invalid'}}),{status:400});
+ mutate(s,{entity:'finance',op:'save',data:{...d,id:s.finance[0].id,method:'cash',amount:800}});assert.equal(s.finance[0].amount,800);
+ mutate(s,{entity:'finance',op:'delete',data:{id:s.finance[0].id}});assert.equal(s.finance.length,0);
+});

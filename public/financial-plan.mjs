@@ -52,3 +52,12 @@ export function systemYear(systems,year){
 export function systemsInMonth(systems,month,all=false){
  return all?systems:systems.filter(x=>x.kind==='sale'?x.start?.slice(0,7)===month:!x.start||x.start.slice(0,7)<=month);
 }
+
+export const paymentMethods={cash:'Dinheiro físico',pix:'Pix',debit:'Débito',credit:'Crédito',other:'Outro / não informado'};
+export function financeSeries(rows,months,include){
+ return months.map(month=>{const record={month,income:0,expense:0,creditRefund:0,count:0};for(const x of rows){if(!x.date.startsWith(month)||!include(x))continue;record.count++;if(x.type==='expense')record.expense+=x.amount;else if(x.card)record.creditRefund+=x.amount;else record.income+=x.amount}return record;});
+}
+export function expenseGroups(rows,include,label=x=>x.category){
+ const groups=new Map;for(const row of rows){if(row.type!=='expense'||!include(row))continue;const key=label(row);groups.set(key,(groups.get(key)??0)+row.amount)}return [...groups].sort((a,b)=>b[1]-a[1]);
+}
+export function lastMonths(month,count=6){if(!validMonth(month))return [];return Array.from({length:count},(_,i)=>moveMonth(month,i-count+1)).filter(Boolean)}
