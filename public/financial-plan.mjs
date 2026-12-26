@@ -37,3 +37,18 @@ export function expectedSystems(systems,month){
  }
  return result;
 }
+
+export const validMonth=m=>typeof m==='string'&&/^20[2-4]\d-(0[1-9]|1[0-2])$/.test(m);
+export function moveMonth(month,delta){
+ if(!validMonth(month)||!Number.isInteger(delta))return null;
+ const [y,m]=month.split('-').map(Number),index=y*12+m-1+delta;
+ const next=String(Math.floor(index/12))+'-'+String((index%12+12)%12+1).padStart(2,'0');
+ return validMonth(next)?next:null;
+}
+export function systemYear(systems,year){
+ const y=String(year);if(!/^20[2-4]\d$/.test(y))return [];
+ return Array.from({length:12},(_,i)=>{const m=y+'-'+String(i+1).padStart(2,'0');return {month:m,...expectedSystems(systems,m)}});
+}
+export function systemsInMonth(systems,month,all=false){
+ return all?systems:systems.filter(x=>x.kind==='sale'?x.start?.slice(0,7)===month:!x.start||x.start.slice(0,7)<=month);
+}

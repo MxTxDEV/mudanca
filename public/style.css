@@ -39,3 +39,37 @@
 @media(max-width:650px){.portfolio-layout{grid-template-columns:1fr}.portfolio-pie{width:min(190px,70%);margin:auto}.finance-tabs a{padding:9px 10px;font-size:.8rem}.budget-summary .grid{grid-template-columns:1fr}}
 
 .finance-tabs+ .row-between input[type=month]{width:auto;max-width:48%}.budget-callout.danger{display:block;white-space:normal}.portfolio-pie strong{overflow-wrap:anywhere}.budget-row .badge{white-space:normal}
+
+/* Shared month/year navigation and annual revenue visualization */
+.period-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.period-panel h2{text-transform:capitalize;font-size:20px}
+.period-panel .kicker{margin-bottom:5px}
+.period-control{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.period-selects{display:flex;gap:7px;align-items:center}
+.period-field{display:grid;gap:2px}
+.period-field span{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.period-field select{min-width:94px;width:auto;padding:9px 30px 9px 11px;font-weight:630;text-transform:capitalize}
+.period-nav,.period-today{min-height:42px;min-width:42px;margin-top:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:11px;font-weight:650;display:grid;place-items:center;cursor:pointer}
+.period-today{padding:0 12px;font-size:12px}
+.period-nav:hover,.period-today:hover{background:var(--panel)}
+.period-nav:disabled,.period-today:disabled{opacity:.45}
+.system-chart-summary{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin:16px 0;padding:16px;border-radius:15px;background:var(--shell);border:1px solid var(--line)}
+.system-chart-summary>div{display:grid;gap:5px;min-width:0}
+.system-chart-summary strong{font-size:clamp(19px,2vw,28px);overflow-wrap:anywhere}
+.system-chart-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0;font-size:12px;color:var(--muted)}
+.system-chart-legend>span{display:inline-flex;gap:6px;align-items:center}
+.revenue-key{width:11px;height:11px;border-radius:3px}
+.revenue-key.recurring,.revenue-recurring{background:var(--chart2)}
+.revenue-key.sale,.revenue-sale{background:#d7a24c}
+.system-chart-scroll{overflow-x:auto;overscroll-behavior-inline:contain;padding:5px 0 12px}
+.system-chart-bars{display:grid;grid-template-columns:repeat(12,minmax(64px,1fr));min-width:768px;gap:4px;align-items:end}
+.system-chart-col{display:grid;grid-template-rows:30px 155px 22px;gap:6px;align-items:end;justify-items:center;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:12px;padding:7px 3px;min-width:0;width:100%;font-family:inherit;cursor:pointer}
+.system-chart-col.selected{border-color:var(--line);background:var(--shell)}
+.system-chart-col:hover{background:var(--panel)}
+.system-chart-value{font-size:10px;font-weight:650;white-space:nowrap}
+.system-chart-track{height:155px;width:32px;display:flex;align-items:flex-end;border-radius:8px;background:var(--panel);overflow:hidden}
+.system-chart-stack{width:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:7px 7px 0 0;transition:height .35s}
+.system-chart-stack>span{display:block;width:100%}
+.system-chart-month{text-transform:capitalize;font-size:12px;font-weight:650}
+.system-list-filter{gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.period-panel{align-items:flex-start}.period-control{width:100%}.period-selects{flex:1;min-width:0}.period-field:first-child{flex:1;min-width:0}.period-field select{width:100%;min-width:0;padding-right:18px}.period-nav{min-width:38px}.period-today{order:5;margin-top:0;width:100%;min-height:35px}.system-chart .section-head{flex-wrap:wrap}.system-chart-summary{grid-template-columns:1fr 1fr}.system-chart-summary>div:first-child{grid-column:1/-1}.system-chart-bars{min-width:768px}}

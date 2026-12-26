@@ -40,3 +40,11 @@ test('server validates type and accepts sale without monthly day',()=>{
  assert.throws(()=>mutate(s,{entity:'systems',op:'save',data:{...d,kind:'invalid'}}),{status:400});
  mutate(s,{entity:'systems',op:'save',data:{...d,id:s.systems[0].id,kind:'monthly',day:10}});assert.equal(s.systems[0].kind,'monthly');
 });
+
+test('period navigation rolls year forward and back, chart forecasts selected year',async()=>{
+ const {validMonth,moveMonth,systemYear,systemsInMonth}=await import('../public/financial-plan.mjs');
+ assert.equal(validMonth('2027-13'),false);assert.equal(moveMonth('2026-12',1),'2027-01');assert.equal(moveMonth('2027-01',-1),'2026-12');assert.equal(moveMonth('2049-12',1),null);
+ const rows=[{amount:20000,share:50,status:'active',start:'2027-01-01'},{kind:'sale',amount:100000,share:50,status:'active',start:'2027-02-15'}];const year=systemYear(rows,'2027');
+ assert.equal(year.length,12);assert.equal(year[1].saleOwn,50000);assert.equal(year[2].saleOwn,0);assert.equal(year[2].own,10000);
+ assert.equal(systemsInMonth(rows,'2027-01').length,1);assert.equal(systemsInMonth(rows,'2027-02').length,2);assert.equal(systemsInMonth(rows,'2027-03',true).length,2);
+});
