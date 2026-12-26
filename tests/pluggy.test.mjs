@@ -18,11 +18,12 @@ test('API reads authorized item, account, pages only; preserves manual categorie
  const mock=async(url,opts)=>{calls.push([url,opts]);const u=new URL(url);assert.equal(u.origin,'https://api.pluggy.ai');if(u.pathname==='/auth')return Response.json({apiKey:'fixture-key'});
  assert.equal(opts.headers['X-API-KEY'],'fixture-key');
  if(u.pathname.startsWith('/items/'))return Response.json({status:'UPDATED',connector:{name:'Fixture'}});
+ if(u.pathname==='/v2/investments')return Response.json({results:[{name:'Fixture CDB',balance:100.25,currencyCode:'BRL',status:'ACTIVE'}],next:null});
  if(u.pathname==='/bills')return Response.json({results:[{dueDate:date,totalAmount:500,totalAmountCurrencyCode:'BRL',minimumPaymentAmount:50,payments:[]}],totalPages:1});
  if(u.pathname==='/accounts')return Response.json({results:[{id:account,type:'CREDIT',name:'Card',balance:12.35}],totalPages:1});
  if(u.searchParams.has('after'))return Response.json({results:[{...tx,id:'30000000-0000-4000-8000-000000000002'}],next:null});
  return Response.json({results:[tx],next:'?accountId='+account+'&after=abc'})};
- const snap=await fetchSnapshot(c,mock,date);assert.equal(snap.transactions.length,2);assert.equal(calls.length,6);assert.equal(snap.accounts[0].bills[0].amount,50000);
+ const snap=await fetchSnapshot(c,mock,date);assert.equal(snap.transactions.length,2);assert.equal(calls.length,7);assert.equal(snap.investmentGroups[0].positions[0].balance,10025);assert.equal(snap.accounts[0].bills[0].amount,50000);
  const s=seedState({email:'fixture@example.test',hash:passwordHash('fixture-password-123')});s.banking=c;
  assert.equal(mergeSnapshot(s,snap),2);const id=s.finance[0].id;mutate(s,{entity:'finance',op:'save',data:{id,category:'Alimentação',reason:'Café',excluded:false}});
  assert.equal(mergeSnapshot(s,snap),0);assert.equal(s.finance[0].reason,'Café');assert.equal(s.finance[0].category,'Alimentação');
@@ -39,4 +40,9 @@ test('one failed bank connection does not block successful bank data',async()=>{
  const snap=await fetchSnapshot(c,async u=>{const url=new URL(u);if(url.pathname==='/auth')return Response.json({apiKey:'fixture-key'});if(url.pathname==='/items/'+second)return Response.json({status:'LOGIN_ERROR'});if(url.pathname==='/items/'+item)return Response.json({status:'UPDATED',connector:{name:'Fixture'}});if(url.pathname==='/accounts')return Response.json({results:[{id:account,type:'BANK',name:'Checking',balance:120}],totalPages:1});return Response.json({results:[{...tx,status:'POSTED'}],next:null})},date);
  assert.equal(snap.transactions.length,1);assert.equal(snap.failures.length,1);
  const s=seedState({email:'fixture@example.test',hash:passwordHash('fixture-password-123')});s.banking=c;mergeSnapshot(s,snap);assert.equal(s.banking.status,'partial');assert.equal(s.finance.length,1);
+});
+test('reported reserves are separate from bank balance; unavailable reserve is not zero',async()=>{
+ const c=configFrom({clientId:'fixture',clientSecret:'fixture-secret',items:[item],from:date});
+ const snap=await fetchSnapshot(c,async u=>{const url=new URL(u);if(url.pathname==='/auth')return Response.json({apiKey:'fixture-key'});if(url.pathname.startsWith('/items/'))return Response.json({status:'UPDATED',connector:{name:'MeuPluggy'}});if(url.pathname==='/accounts')return Response.json({results:[{id:account,type:'BANK',name:'Mercado Pago',balance:1000,bankData:{hasReservedBalance:true,reservedBalances:[{name:'Cofrinho fixture',availableAmounts:[{amount:250.35,currencyCode:'BRL'}]}]}}],totalPages:1});return Response.json({results:[],next:null})},date);
+ assert.equal(snap.accounts[0].bank,'Mercado Pago');assert.equal(snap.accounts[0].balance,100000);assert.equal(snap.accounts[0].reserves[0].amount,25035);assert.equal(snap.accounts[0].reservesStatus,'available');assert.equal(snap.investmentGroups[0].positions.length,0);
 });
