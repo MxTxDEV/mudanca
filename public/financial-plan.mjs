@@ -61,3 +61,14 @@ export function expenseGroups(rows,include,label=x=>x.category){
  const groups=new Map;for(const row of rows){if(row.type!=='expense'||!include(row))continue;const key=label(row);groups.set(key,(groups.get(key)??0)+row.amount)}return [...groups].sort((a,b)=>b[1]-a[1]);
 }
 export function lastMonths(month,count=6){if(!validMonth(month))return [];return Array.from({length:count},(_,i)=>moveMonth(month,i-count+1)).filter(Boolean)}
+
+export function dailyRevenueForecast(systems,day){
+ const m=day.slice(0,7),d=Number(day.slice(-2));if(!validMonth(m)||!/^\d{4}-\d{2}-\d{2}$/.test(day))return [];
+ const last=new Date(Date.UTC(Number(m.slice(0,4)),Number(m.slice(5)),0)).getUTCDate();
+ return systems.filter(x=>x.status==='active'&&(x.kind==='sale'?x.start===day:(!x.start||x.start<=day)&&Math.min(x.day,last)===d)).map(x=>({...x,own:Math.round(x.amount*x.share/100)}));
+}
+export function dailyMoney(rows,day,include){
+ const valid=rows.filter(x=>x.date===day&&include(x)),result={income:0,expense:0,refund:0,cashIn:0,cashOut:0,rows:valid};
+ for(const x of valid){if(x.type==='expense'){result.expense+=x.amount;if(x.method==='cash')result.cashOut+=x.amount}else if(x.card){result.refund+=x.amount}else{result.income+=x.amount;if(x.method==='cash')result.cashIn+=x.amount}}
+ return result;
+}

@@ -144,3 +144,26 @@ button,a{touch-action:manipulation}
 @media(max-width:900px){.home-bento{grid-template-columns:1fr}.composition-card .portfolio-layout{grid-template-columns:minmax(130px,220px) 1fr}}
 @media(max-width:700px){.quick-finance{padding:15px;gap:12px}.quick-head{gap:8px;flex-wrap:wrap}.quick-head .category-icon{width:36px;height:36px}.quick-head>.secondary{font-size:11px}.quick-actions{gap:8px}.quick-action{padding:10px;gap:7px}.quick-action-icon{height:34px;width:34px}.quick-action strong{font-size:14px}.quick-action>svg{display:none}.quick-cash{gap:7px 12px}.action-board{grid-template-columns:1fr}.trend-bars{gap:5px}.composition-card .portfolio-layout{grid-template-columns:1fr}.trend-values strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.save-spinner{animation:none}.menu a,.finance-tabs a,.main,.card,.quick-action,.trend-track i{transition:none!important;animation:none!important}}
+
+/* Daily review: consolidated results, daily calendar and reflection */
+.review-nav,.review-day-header{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.review-date-controls{align-items:center;flex-wrap:nowrap}
+.review-date-controls input{width:auto;min-width:142px}
+.review-day-header{margin-top:20px;background:linear-gradient(120deg,var(--card),color-mix(in srgb,var(--chart2) 10%,var(--card)))}
+.review-day-header h2{text-transform:capitalize}
+.review-day-header p{margin-top:4px}
+.daily-finance-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 15px}
+.daily-finance-summary>div{min-width:0;display:grid;gap:3px;border:1px solid var(--line);padding:10px;border-radius:12px;background:var(--shell)}
+.daily-finance-summary strong{font-size:19px;overflow-wrap:anywhere}
+.daily-transactions,.daily-status-list{display:grid;gap:8px;margin:12px 0}
+.daily-transactions>.row-between,.daily-status-list>.row-between,.daily-study{border-bottom:1px solid var(--line);padding:9px 0}
+.daily-status-list>.row-between span:first-child{min-width:0;overflow-wrap:anywhere}
+.daily-status-list .badge{flex:none}
+.daily-note{background:var(--shell);padding:10px;border-radius:10px;margin-top:8px}
+.daily-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+.daily-week-cell{display:grid;gap:4px;justify-items:start;text-align:left;padding:12px 10px;border-radius:12px;color:var(--ink);border:1px solid var(--line);background:var(--shell);font-size:12px;min-width:0;cursor:pointer}
+.daily-week-cell.selected{outline:2px solid var(--chart2);outline-offset:1px;background:var(--card)}
+.daily-week-cell:hover{background:var(--panel)}
+.daily-week-cell strong{overflow-wrap:anywhere}
+@media(max-width:700px){.review-date-controls{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}.review-date-controls input{grid-column:1/-1;grid-row:1;width:100%}.daily-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.daily-finance-summary{grid-template-columns:1fr 1fr}.daily-finance-summary>div:last-child{grid-column:1/-1}}
+.finance-date-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.finance-date-filter input{max-width:175px;width:auto;min-height:34px;padding:6px 9px}.daily-week-cell:disabled{opacity:.55}

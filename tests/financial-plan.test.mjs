@@ -64,3 +64,20 @@ test('manual cash payment method persists and validation rejects unknown method'
  mutate(s,{entity:'finance',op:'save',data:{...d,id:s.finance[0].id,method:'cash',amount:800}});assert.equal(s.finance[0].amount,800);
  mutate(s,{entity:'finance',op:'delete',data:{id:s.finance[0].id}});assert.equal(s.finance.length,0);
 });
+
+test('day consolidation counts cash, expenses, and forecast due date correctly',async()=>{
+ const {dailyMoney,dailyRevenueForecast}=await import('../public/financial-plan.mjs');const rows=[{date:'2027-02-28',type:'expense',amount:4000,method:'cash'},{date:'2027-02-28',type:'income',amount:6000},{date:'2027-02-27',type:'expense',amount:500}];
+ const m=dailyMoney(rows,'2027-02-28',()=>true);assert.equal(m.expense,4000);assert.equal(m.income,6000);assert.equal(m.cashOut,4000);assert.equal(m.rows.length,2);
+ const contracts=[{kind:'monthly',status:'active',start:'2027-01-01',day:31,amount:20000,share:50},{kind:'sale',status:'active',start:'2027-02-28',amount:100000,share:50}];
+ assert.equal(dailyRevenueForecast(contracts,'2027-02-28').reduce((n,x)=>n+x.own,0),60000);assert.equal(dailyRevenueForecast(contracts,'2027-03-01').length,0);
+});
+test('daily reflections persist independently of weekly records; snapshot never creates fake past data',async()=>{
+ const {recordInvestmentSnapshot}=await import('../lib/pluggy.mjs');
+ const s=seedState({email:'fixture@fixture.test',hash:passwordHash('fixture-password-long')});
+ mutate(s,{entity:'reviews',op:'save',data:{date:'2027-01-04',wins:'Week'}});
+ mutate(s,{entity:'dailyReviews',op:'save',data:{date:'2027-01-04',wins:'Day'}});
+ assert.equal(visible(s).reviews[0].wins,'Week');assert.equal(visible(s).dailyReviews[0].wins,'Day');
+ recordInvestmentSnapshot(s,new Date('2027-01-04T20:00:00Z'));assert.equal(visible(s).investmentHistory.length,0);
+ s.positions=[{name:'Fixture',bank:'External',amount:10000}];recordInvestmentSnapshot(s,new Date('2027-01-04T20:00:00Z'));assert.equal(visible(s).investmentHistory.find(x=>x.date==='2027-01-04').amount,10000);
+ s.positions[0].amount=12000;recordInvestmentSnapshot(s,new Date('2027-01-04T21:00:00Z'));assert.equal(visible(s).investmentHistory.length,1);assert.equal(visible(s).investmentHistory[0].amount,12000);
+});
