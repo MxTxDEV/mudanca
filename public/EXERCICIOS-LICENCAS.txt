@@ -1,0 +1,31 @@
+DEMONSTRAÇÕES LOCAIS — ATRIBUIÇÃO E LICENÇAS
+
+Vídeos: Goulart / wger, licença CC BY-SA 4.0. Transformações: recorte curto (3–6 s), resolução reduzida, áudio removido, miniatura extraída do trecho. Os arquivos derivados mantêm a mesma licença.
+Imagens: Open Exercise Illustrations, CC0 1.0. Transformações: redimensionamento e composição de posições de início/fim. São ilustrações 3D, não vídeos reais.
+
+db-bench: Goulart | https://wger.de/api/v2/video/197/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+chest-machine: Goulart | https://wger.de/api/v2/video/87/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+curl: Goulart | https://wger.de/api/v2/video/224/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+hammer: Goulart | https://wger.de/api/v2/video/227/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+pushdown: Goulart | https://wger.de/api/v2/video/137/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+lat-pulldown: Goulart | https://wger.de/api/v2/video/104/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+seated-row: Goulart | https://wger.de/api/v2/video/105/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+db-row: Goulart | https://wger.de/api/v2/video/96/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+lateral: Goulart | https://wger.de/api/v2/video/184/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+shoulderpress: Goulart | https://wger.de/api/v2/video/116/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+legpress: Goulart | https://wger.de/api/v2/video/222/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+legcurl: Goulart | https://wger.de/api/v2/video/211/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+hipthrust: Goulart | https://wger.de/api/v2/video/245/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+calf: Goulart | https://wger.de/api/v2/video/191/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+calfseated: Goulart | https://wger.de/api/v2/video/190/ | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+pushup: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/push-up | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+curl-machine: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/machine-preacher-curl | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+tricepsmachine: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/machine-triceps-extension | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+farmer: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/farmers-walk | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+wrist: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/dumbbell-wrist-curl | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+plank: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/plank | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+deadbug: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/dead-bug | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+goblet: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/goblet-squat | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+legextension: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/leg-extension | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+rdl: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/dumbbell-romanian-deadlift | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+bridge: Open Exercise Illustrations | https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/glute-bridge | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/

@@ -1,6 +1,6 @@
 import {careSteps,skinTypes,concerns,scalpStates,productTypes,careSources,careDefault,areaSteps,dailyCare,careTotals} from './care-model.mjs';
 import {weekdays,lifeAreas,isPlanned,sortSchedule,streak,captureLines,sleepMinutes} from './planner-model.mjs';
-import {groups,exercises,exerciseById,groupExercises,suggestedExercises,workoutChecked,lastLoads,mealTypes,recipes,healthSources} from './health-model.mjs';
+import {groups,toggleMuscle,exercises,exerciseById,groupExercises,suggestedExercises,workoutChecked,lastLoads,mealTypes,recipes,healthSources} from './health-model.mjs';
 import {bodySVG,exerciseDiagram,atlasSource,atlasLicense} from './health-visual.mjs';
 import {budgetKeys,budgetMeta,defaultPlan,budgetBucket,planFor,portfolio,expectedSystems,validMonth,moveMonth,systemYear,systemsInMonth,paymentMethods,financeSeries,expenseGroups,lastMonths,dailyRevenueForecast,dailyMoney,studyCompletion} from './financial-plan.mjs';
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
@@ -563,7 +563,7 @@ async function handle(act,el){const id=el.dataset.id;switch(act){
  case'health-today':selectedDay=today();activeWorkout=null;render();break;
  case'body-side':bodySide=el.dataset.side==='back'?'back':'front';render();break;
  case'muscle-clear':muscleSelected=[];render();break;
- case'muscle-toggle':{const k=el.dataset.muscle;if(!Object.hasOwn(groups,k))break;const wasSelected=muscleSelected.includes(k);muscleSelected=wasSelected?muscleSelected.filter(x=>x!==k):[...muscleSelected,k];if(!wasSelected){if(['back','triceps','glutes','hamstrings','calves'].includes(k))bodySide='back';else if(['chest','biceps','core','quads'].includes(k))bodySide='front'}const focused=document.activeElement===el;render();if(focused)document.querySelector('[data-act="muscle-toggle"][data-muscle="'+k+'"]')?.focus({preventScroll:true});break}
+ case'muscle-toggle':{const k=el.dataset.muscle;if(!Object.hasOwn(groups,k))break;const wasSelected=muscleSelected.includes(k);muscleSelected=toggleMuscle(muscleSelected,k);if(!wasSelected){if(['back','triceps','glutes','hamstrings','calves'].includes(k))bodySide='back';else if(['chest','biceps','core','quads'].includes(k))bodySide='front'}const focused=document.activeElement===el&&el.matches(':focus-visible');render();if(focused)document.querySelector('[data-act="muscle-toggle"][data-muscle="'+k+'"]')?.focus({preventScroll:true});break}
  case'workout-new':workoutForm(null,el.dataset.type==='run'?'run':'strength');break;
  case'workout-edit':workoutForm(findWorkout(id));break;
  case'workout-open':{const w=findWorkout(id);if(w){activeWorkout=id;selectedDay=w.date;healthTab='workouts';render();requestAnimationFrame(()=>$('.workout-session')?.scrollIntoView({behavior:reducedMotion()?'auto':'smooth'}))}break}

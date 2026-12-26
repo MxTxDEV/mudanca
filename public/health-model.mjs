@@ -1,5 +1,6 @@
 // Original educational catalog. General templates, not individual prescriptions.
 export const groups={chest:'Peito',back:'Costas',shoulders:'Ombros',biceps:'Bíceps',triceps:'Tríceps',forearms:'Antebraços',core:'Abdômen',quads:'Quadríceps',hamstrings:'Posteriores da coxa',glutes:'Glúteos',calves:'Panturrilhas'};
+export function toggleMuscle(selected,key){if(!Object.hasOwn(groups,key))return [...selected];return selected.includes(key)?selected.filter(x=>x!==key):[...selected,key]}
 const ex=(id,name,group,equipment,pose,steps,unit='reps',sets=2,min=8,max=12)=>({id,name,group,equipment,pose,steps,unit,sets,min,max});
 export const exercises=[
  ex('db-bench','Supino reto com halteres','chest','Halteres e banco','press',['Deite com pés apoiados e escápulas estáveis.','Desça os halteres com controle até uma amplitude confortável, mantendo punhos alinhados.','Empurre para cima sem quicar nem forçar os ombros.']),

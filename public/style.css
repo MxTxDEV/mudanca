@@ -375,3 +375,21 @@ button,a{touch-action:manipulation}
 .care-day-cell span,.care-day-cell small{font-size:10px}.care-day-cell strong{font-size:17px}
 @media(max-width:1000px){.care-step{align-items:flex-start;flex-direction:column}.care-step .choice{padding-left:48px}.care-history{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-width:700px){.body-stage:has(.anatomical-model){min-height:380px}.muscle-model.anatomical-model{width:min(100%,320px);max-height:500px}.care-step .choice{padding-left:0;justify-content:flex-start}.care-history{gap:5px}.care-day-cell{padding:8px 0}.health-tabs button{flex:1 1 45%}}
+/* Selection must be distinct from focus and sticky hover on touch screens. */
+.atlas-zone[data-act]:hover path,.atlas-zone[data-act]:focus-visible path{fill:transparent;fill-opacity:0;stroke:transparent;stroke-width:1.5;filter:none}
+.atlas-zone.active path,.atlas-zone.active[data-act]:hover path,.atlas-zone.active[data-act]:focus-visible path{fill:#21bfa5;fill-opacity:.31;stroke:#62f1d3;stroke-width:2;filter:drop-shadow(0 0 3px #21bfa544)}
+.atlas-zone[data-act]:focus-visible:not(.active) path{stroke:#064344;stroke-width:1.5;stroke-dasharray:4 3}
+@media(hover:hover) and (pointer:fine){.atlas-zone:not(.active)[data-act]:hover path{stroke:#5e9e92;stroke-width:1.2;stroke-dasharray:3 3}}
+/* Licensed exercise demonstrations: native, silent video, no third-party embeds. */
+.exercise-visual{margin:12px auto;max-width:620px;min-width:0}
+.exercise-video-shell{position:relative;border-radius:14px;overflow:hidden;background:#111;box-shadow:0 3px 10px #0002}
+.exercise-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#101114}
+.exercise-media-tag{position:absolute;top:9px;left:9px;color:#fff;background:#101114bb;font-size:10px;letter-spacing:.06em;padding:5px 8px;border-radius:20px;pointer-events:none}
+.exercise-poses-link{display:block;background:#101114;border-radius:14px;overflow:hidden}
+.exercise-poses{display:block;width:100%;height:auto}
+.exercise-pose-labels{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:10px;letter-spacing:.09em;font-weight:700;color:var(--muted);padding-top:5px}
+.exercise-pose-labels.single{grid-template-columns:1fr}
+.exercise-media-hint,.exercise-media-credit{text-align:center;font-size:10px!important;color:var(--muted);line-height:1.5;margin:5px 0}
+.exercise-media-credit a{text-decoration:underline;text-underline-offset:2px}
+.workout-exercise-instruction .exercise-visual{max-width:460px}
+@media(max-width:700px){.exercise-visual,.workout-exercise-instruction .exercise-visual{max-width:100%;width:100%}.exercise-media-tag{font-size:9px;top:6px;left:6px}}

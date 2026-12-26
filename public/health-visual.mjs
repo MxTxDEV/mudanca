@@ -1,3 +1,4 @@
+import {exerciseMedia} from './exercise-media.mjs';
 import {groups,weightShape} from './health-model.mjs';
 // Illustration: Homme en Noir (Wikimedia Commons), CC BY-SA 4.0.
 // Display crop and educational group overlays: CC BY-SA 4.0; see ANATOMIA-LICENCA.txt.
@@ -67,7 +68,15 @@ function panel(p,equip,offset,label){const [head,hip,knee,ankle,foot,elbow,hand]
  const w=['weights','bench'].includes(equip)?'<rect x="'+(hand[0]-8)+'" y="'+(hand[1]-3)+'" width="16" height="6" rx="2" fill="#3e515e"/>':'';
  return '<g transform="translate('+offset+' 0)"><rect width="158" height="160" rx="11" fill="var(--shell,#eef3ef)" stroke="var(--line,#dbe1df)"/>'+equipment+'<path d="M15 132 H143" stroke="#9aaca9" stroke-width="1.5"/><g stroke="var(--chart2,#247b69)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M'+shoulder.join(' ')+' L'+hip.join(' ')+' L'+knee.join(' ')+' L'+ankle.join(' ')+' L'+foot.join(' ')+'"/><path d="M'+shoulder.join(' ')+' L'+elbow.join(' ')+' L'+hand.join(' ')+'"/></g><circle cx="'+head[0]+'" cy="'+head[1]+'" r="10" fill="var(--chart2,#247b69)"/>'+[hip,knee,elbow].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#d6e7df"/>').join('')+w+'<text x="79" y="151" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">'+label+'</text></g>';
 }
-export function exerciseDiagram(ex){
+function schematicExercise(ex){
  const p=poses[ex.pose]??poses.curl;
  return '<svg class="exercise-illustration" viewBox="0 0 334 160" role="img" aria-label="Ilustração esquemática de início e final de '+ex.name+'">'+panel(p[0],p[2],0,'INÍCIO')+panel(p[1],p[2],176,'FINAL')+'<path d="M162 80 H172 M169 76 L173 80 169 84" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+}
+
+export function exerciseDiagram(ex){
+ const m=exerciseMedia[ex.id];if(!m)return schematicExercise(ex);
+ const base='/exercise-media/'+ex.id,credit='<figcaption class="exercise-media-credit"><a href="'+m.source+'" target="_blank" rel="noopener noreferrer">'+m.author+'</a> · <a href="'+m.licenseUrl+'" target="_blank" rel="noopener noreferrer">'+m.license+'</a>'+(m.kind==='video'?' · trecho editado sem áudio':' · ilustração de referência')+'</figcaption>';
+ return '<figure class="exercise-visual exercise-illustration" data-exercise-media="'+ex.id+'">'+(m.kind==='video'
+  ?'<div class="exercise-video-shell"><video class="exercise-video" src="'+base+'.mp4" poster="'+base+'-poster.webp" controls playsinline muted loop preload="none" aria-label="Demonstração de '+ex.name+'; vídeo sem áudio"></video><span class="exercise-media-tag">DEMONSTRAÇÃO · '+Math.round(m.duration)+' s</span></div><p class="small exercise-media-hint">Toque em reproduzir para ver a execução. Sem áudio.</p>'
+  :'<a href="'+base+'.webp" target="_blank" rel="noopener noreferrer" class="exercise-poses-link" aria-label="Ampliar demonstração de '+ex.name+'"><img class="exercise-poses" src="'+base+'.webp" alt="Ilustração realista de '+ex.name+', '+(m.frames===1?'posição de sustentação':'posições de início e fim')+'" loading="lazy" decoding="async"></a><div class="exercise-pose-labels '+(m.frames===1?'single':'')+'">'+(m.frames===1?'<span>SUSTENTAÇÃO</span>':'<span>INÍCIO</span><span>FINAL</span>')+'</div><p class="small exercise-media-hint">Imagem 3D de referência · toque para ampliar.</p>')+credit+'</figure>';
 }
