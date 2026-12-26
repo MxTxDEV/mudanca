@@ -1,3 +1,28 @@
 # Mudança 2027
 
-Organizador pessoal de metas, trilhas e rotina. Nenhuma informação pessoal ou credencial deve ser versionada neste repositório.
+Organizador pessoal responsivo para metas hierárquicas, ações "Eu vou", atividades, finanças, saúde, leitura/estudos, revisão semanal e Analytics. Três identidades visuais (Maré, Sessão, Trama) e modo claro/escuro independentes. Nenhuma informação pessoal ou credencial é versionada neste repositório.
+
+## Produção
+
+Aplicação web sem cadastro aberto, com um titular. Vercel Functions + Blob **privado e dedicado**. O estado documentário individual é criptografado com AES-256-GCM antes de persistir; a chave de criptografia só existe no ambiente seguro de produção. Usamos escritas condicionais ETag e revisão do estado para impedir que dois dispositivos sobrescrevam silenciosamente dados desatualizados. Não serve como arquitetura de SaaS multiempresa. O armazenamento tem limites de uso do plano; se indisponível, o sistema falha fechado, sem simular gravação ou resgatar dados de demonstração.
+
+Variáveis de produção: `PUBLIC_ORIGIN` (origem HTTPS canônica), `MUDANCA_EMAIL` (titular), `MUDANCA_BOOTSTRAP_HASH` (salt:hash scrypt), `MUDANCA_DATA_KEY` (32 bytes hex), `MUDANCA_INITIAL_JSON` (metas e sugestões iniciais, não registros financeiros ou de saúde), token Blob privado conectado. Nunca coloque esses valores no Git. O hash temporário só é usado na primeira inicialização, com validade de sete dias; a troca obrigatória revoga a sessão temporária. Se o titular esquecer a senha, recuperação exige administração autorizada do armazenamento, não existe endpoint de redefinição aberto.
+
+## Segurança e privacidade
+
+Derivação scrypt com salt aleatório; senha de 12–128 caracteres; troca inicial obrigatória; sessões aleatórias armazenadas como hash, cookie HttpOnly/Secure/SameSite=Strict, validade de 8 horas (15 minutos antes da troca); verificação de origem nas mutações; limite persistente de cinco tentativas por 15 minutos, reservado atomicamente via CAS. Criptografia autenticada da conta e dos registros. API valida tipos, valores em centavos, datas e vínculos de meta/trilha; bloquear ciclos; autorização em leitura e escrita; auditoria sem conteúdo íntimo ou segredos. Produção sem cache de API, CSP, frame denial, nosniff, no-referrer. Sem dependência de autenticação do cliente; temas são as únicas preferências em localStorage. O documento é limitado a 1,5 MB antes da criptografia; auditoria mantém até 1.200 eventos. Proteção adicional (passkeys/MFA) não exigida neste primeiro acesso individual.
+
+A exportação autenticada gera JSON no dispositivo do titular; guarde a cópia de forma privada. Ainda falta uma política automatizada de backups e teste de recuperação, auditoria externa, observabilidade contínua e revisão de quota; não afirmar certificação nem segurança absoluta.
+
+## Testes locais (dados fictícios)
+
+`npm ci`, `npm run check`, `npm test`. `npm start` abre um servidor em 127.0.0.1:4173, armazenamento em memória e conta fictícia visível em dev.mjs; jamais usa credenciais ou Blob de produção. O ambiente de teste não deve ser implantado. O build publica somente public e a função api/index.mjs; dev.mjs não é uma rota.
+
+## Conceitos
+
+- Metas: progresso manual numérico ou percentual de trilhas concluídas. Ramo filho ligado à mesma meta, profundidade limitada; arquivos dependentes impedem exclusão por engano.
+- Atividades: ações pontuais ou diárias com registro por data. Verde: concluída, vermelho: não concluída, cinza: sem plano ou futuro.
+- Financeiro: valores positivos em centavos, tipo entrada/saída, categoria e motivo opcional; saldo registrado não é saldo bancário. Não integra instituições financeiras.
+- Saúde: sim/não/sem registro por hábito, horário de dormir/acordar, peso opcional, observação; não é diagnóstico clínico.
+- Estudos: minutos, título, anotações. Revisão semanal: ganhos, dificuldades, próximo passo e nota opcional.
+- Analytics: gráficos de registros reais; sem dados inventados. Salve cada ação para refletir no painel.
