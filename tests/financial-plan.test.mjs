@@ -81,3 +81,19 @@ test('daily reflections persist independently of weekly records; snapshot never 
  s.positions=[{name:'Fixture',bank:'External',amount:10000}];recordInvestmentSnapshot(s,new Date('2027-01-04T20:00:00Z'));assert.equal(visible(s).investmentHistory.find(x=>x.date==='2027-01-04').amount,10000);
  s.positions[0].amount=12000;recordInvestmentSnapshot(s,new Date('2027-01-04T21:00:00Z'));assert.equal(visible(s).investmentHistory.length,1);assert.equal(visible(s).investmentHistory[0].amount,12000);
 });
+
+test('new study creates one pending activity; shared check drives completion and edit/delete preserve linkage',async()=>{
+ const {studyCompletion}=await import('../public/financial-plan.mjs');
+ const s=seedState({email:'fixture@fixture.test',hash:passwordHash('fixture-password-long'),seed:{goals:[{title:'Aprender',category:'Estudos'}]}});
+ mutate(s,{entity:'studies',op:'save',data:{kind:'Estudo',title:'Back-end',date:'2027-01-10',minutes:20}});
+ const a=s.actions[0],study=s.studies[0];assert.equal(study.actionId,a.id);assert.equal(a.goalId,s.goals[0].id);assert.equal(studyCompletion(study,s.checks),null);
+ mutate(s,{entity:'checks',op:'save',data:{actionId:a.id,date:study.date,done:true}});assert.equal(studyCompletion(study,s.checks),true);
+ mutate(s,{entity:'studies',op:'save',data:{...study,date:'2027-01-11',title:'API'}});assert.equal(s.actions.length,1);assert.equal(s.actions[0].date,'2027-01-11');assert.equal(studyCompletion(s.studies[0],s.checks),true);
+ mutate(s,{entity:'checks',op:'clear',data:{actionId:a.id,date:'2027-01-11'}});assert.equal(studyCompletion(s.studies[0],s.checks),null);
+ assert.throws(()=>mutate(s,{entity:'actions',op:'delete',data:{id:a.id}}),{status:409});
+ mutate(s,{entity:'studies',op:'delete',data:{id:study.id}});assert.equal(s.actions.length,0);assert.equal(s.studies.length,0);assert.equal(s.checks.length,0);
+});
+test('legacy completed history remains intact until explicitly planned',async()=>{
+ const {studyCompletion}=await import('../public/financial-plan.mjs');const s=seedState({email:'fixture@fixture.test',hash:passwordHash('fixture-password-long')});s.studies=[{id:'legacy',kind:'Leitura',title:'Livro antigo',date:'2027-01-01',minutes:10,notes:''}];assert.equal(studyCompletion(s.studies[0],s.checks),true);
+ mutate(s,{entity:'studies',op:'save',data:{...s.studies[0],planExisting:true}});assert.equal(studyCompletion(s.studies[0],s.checks),null);assert.equal(s.actions.length,1);
+});

@@ -167,3 +167,6 @@ button,a{touch-action:manipulation}
 .daily-week-cell strong{overflow-wrap:anywhere}
 @media(max-width:700px){.review-date-controls{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}.review-date-controls input{grid-column:1/-1;grid-row:1;width:100%}.daily-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.daily-finance-summary{grid-template-columns:1fr 1fr}.daily-finance-summary>div:last-child{grid-column:1/-1}}
 .finance-date-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.finance-date-filter input{max-width:175px;width:auto;min-height:34px;padding:6px 9px}.daily-week-cell:disabled{opacity:.55}
+.study-row .shelf{justify-content:flex-end;align-items:center}
+@media(max-width:700px){.study-row .shelf{width:100%;justify-content:flex-start}.study-row .badge{margin-left:auto}}
+.bar-fill,.system-chart-stack,.trend-track i{transform-origin:bottom center}

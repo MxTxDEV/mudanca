@@ -72,3 +72,8 @@ export function dailyMoney(rows,day,include){
  for(const x of valid){if(x.type==='expense'){result.expense+=x.amount;if(x.method==='cash')result.cashOut+=x.amount}else if(x.card){result.refund+=x.amount}else{result.income+=x.amount;if(x.method==='cash')result.cashIn+=x.amount}}
  return result;
 }
+
+export function studyCompletion(study,checks){
+ if(!study.actionId)return true;
+ return checks.find(c=>c.actionId===study.actionId&&c.date===study.date)?.done??null;
+}
