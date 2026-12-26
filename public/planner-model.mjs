@@ -19,7 +19,7 @@ export function captureLines(value,base){
   const short=s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}))?\b/);if(short){let y=Number(short[3]??base.slice(0,4)),d=y+'-'+short[2].padStart(2,'0')+'-'+short[1].padStart(2,'0');let dt=new Date(d+'T12:00:00Z');if(!Number.isNaN(+dt)&&dt.toISOString().slice(0,10)===d){if(!short[3]&&d<base){const next=(y+1)+d.slice(4),nd=new Date(next+'T12:00:00Z');if(!Number.isNaN(+nd)&&nd.toISOString().slice(0,10)===next)d=next}date=d}}
   const found=Object.keys(names).filter(x=>new RegExp('(?:^|\\s)'+x+'(?=\\s|$)').test(s));days=[...new Set(found.map(x=>names[x]))].sort();
   if(/\b(todo dia|todos os dias|diariamente)\b/.test(s)){repeat='daily';date=date??base;days=[]}
-  else if(days.length&&/\b(toda|todo|todas|todos|sempre)\b/.test(s)){repeat='weekly';date=date??base}
+  else if(days.length&&/\b(toda|todo|todas|todos|sempre)\b/.test(s)){repeat='weekly';date=date??addDays(base,Math.min(...days.map(i=>(i-dayIndex(base)+7)%7)))}
   else if(days.length&&!date){date=addDays(base,(days[0]-dayIndex(base)+7)%7);days=[]}
   if(time&&!date)date=base;
   return {title:raw.slice(0,120),date,time,repeat,weekdays:repeat==='weekly'?days:[],target:date?'agenda':'inbox'};

@@ -339,3 +339,14 @@ button,a{touch-action:manipulation}
 .planner-map-branches li{display:flex;align-items:center;position:relative;min-height:60px}
 .planner-map-branches li:before{content:'';position:absolute;left:-16px;width:16px;border-top:1px solid var(--chart2);top:50%}
 @media(max-width:700px){.planner-map-scroll{padding:12px;min-height:240px}.planner-map-canvas{padding:10px}.planner-map-root,.planner-map-node{max-width:180px;min-width:100px;padding:8px}.planner-map-branches{padding-left:20px}.planner-map-branches:before{left:8px}.planner-map-branches li:before{left:-12px;width:12px}}
+.planner-dashboard{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.95fr)}
+.planner-date-input{width:auto!important;max-width:185px}
+.planner-schedule-row{display:grid;grid-template-columns:38px 30px minmax(0,1fr) auto;gap:8px;padding:10px 0}
+.planner-schedule-main{min-width:0;overflow-wrap:anywhere}
+.planner-schedule-main strong{display:block;font-size:13px;line-height:1.35}
+.planner-schedule-main .small{margin-top:3px;font-size:11px}
+.planner-schedule-tools{display:flex;gap:4px;align-items:center}
+.planner-schedule-tools .icon-btn{min-height:32px;padding:0 6px}
+@media(min-width:1101px){.menu{gap:2px}.menu a{padding-inline:9px;gap:6px;font-size:12px}}
+@media(max-width:1100px){.planner-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.planner-dashboard{grid-template-columns:1fr}.planner-schedule-row{grid-template-columns:32px 30px minmax(0,1fr) auto;gap:5px}.planner-schedule-tools{gap:3px}.planner-schedule-tools .icon-btn{padding:0 5px}}
