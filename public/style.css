@@ -393,3 +393,34 @@ button,a{touch-action:manipulation}
 .exercise-media-credit a{text-decoration:underline;text-underline-offset:2px}
 .workout-exercise-instruction .exercise-visual{max-width:460px}
 @media(max-width:700px){.exercise-visual,.workout-exercise-instruction .exercise-visual{max-width:100%;width:100%}.exercise-media-tag{font-size:9px;top:6px;left:6px}}
+
+/* Quadro de rotina: cards verticais, listas e faixas coloridas como um mural. */
+.routine-overview{margin-top:12px}
+.routine-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.routine-card{--routine-accent:var(--accent);min-width:0;padding:18px;overflow:hidden;position:relative}
+.routine-schedule{--routine-accent:#bd5149;grid-row:span 2}
+.routine-day{--routine-accent:#4779b8;grid-row:span 2}
+.routine-week{--routine-accent:#30816c}
+.routine-goals{--routine-accent:#9b7638}
+.routine-focus{--routine-accent:#bd5149;grid-column:3/5}
+:root[data-theme="dark"] .routine-schedule,:root[data-theme="dark"] .routine-focus{--routine-accent:#fa8b81}
+:root[data-theme="dark"] .routine-day{--routine-accent:#8cbaff}
+:root[data-theme="dark"] .routine-week{--routine-accent:#6fcbb2}
+:root[data-theme="dark"] .routine-goals{--routine-accent:#e9c77d}
+.routine-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.routine-card-head button{flex:none;min-height:34px}
+.routine-eyebrow{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.routine-card h2{font-size:clamp(18px,2.2vw,25px);letter-spacing:-.035em;margin:18px 0 10px}
+.routine-rule{height:3px;width:46px;background:var(--routine-accent);border-radius:4px;margin-bottom:15px}
+.routine-list{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.routine-row{display:flex;gap:10px;align-items:flex-start;padding:12px 8px;border-bottom:1px solid var(--line);min-height:50px;overflow-wrap:anywhere}
+.routine-row:last-child{border-bottom:0}
+.routine-row.today{background:color-mix(in srgb,var(--routine-accent) 9%,transparent);border-radius:10px;border-left:3px solid var(--routine-accent)}
+.routine-day .routine-row{gap:9px}
+.routine-row .routine-day-label,.routine-num{color:var(--routine-accent);font-weight:700;font-size:11px;letter-spacing:.035em;min-width:28px;padding-top:2px;grid-row:auto}
+.routine-text{flex:1;line-height:1.5;font-size:14px;min-width:0}
+.routine-today{font-size:10px;color:var(--routine-accent);padding-top:3px;font-weight:650}
+.routine-example{display:inline-block;margin-top:14px;font-size:10px;letter-spacing:.03em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
+@media(max-width:1050px){.routine-board{grid-template-columns:repeat(2,minmax(0,1fr))}.routine-card{grid-row:auto;grid-column:auto}.routine-focus{grid-column:1/-1}}
+@media(max-width:560px){.routine-board{grid-template-columns:minmax(0,1fr);gap:11px}.routine-card{padding:16px}.routine-card h2{font-size:24px}.routine-row{padding:12px 8px}.routine-focus{grid-column:auto}}
+.routine-list{border-left:2px solid color-mix(in srgb,var(--routine-accent) 45%,var(--line));padding-left:7px}
