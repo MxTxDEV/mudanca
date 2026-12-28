@@ -424,3 +424,95 @@ button,a{touch-action:manipulation}
 @media(max-width:1050px){.routine-board{grid-template-columns:repeat(2,minmax(0,1fr))}.routine-card{grid-row:auto;grid-column:auto}.routine-focus{grid-column:1/-1}}
 @media(max-width:560px){.routine-board{grid-template-columns:minmax(0,1fr);gap:11px}.routine-card{padding:16px}.routine-card h2{font-size:24px}.routine-row{padding:12px 8px}.routine-focus{grid-column:auto}}
 .routine-list{border-left:2px solid color-mix(in srgb,var(--routine-accent) 45%,var(--line));padding-left:7px}
+
+/* PROGRESS — quiet hierarchy, consistent 60/30/10 themes */
+:root{--radius:18px;--pad:clamp(14px,2.5vw,34px)}
+.top-inner{padding-top:10px;padding-bottom:10px}
+.brand{gap:9px;font-size:23px;letter-spacing:-.065em}
+.brand-mark.progress-logo{width:39px;height:39px;background:transparent;box-shadow:none;overflow:hidden;border-radius:10px}
+.brand-mark.progress-logo img{display:block;width:100%;height:auto}
+.brand-sub{font-size:8px;letter-spacing:.12em;margin-top:4px}
+.menu a{padding-top:10px;padding-bottom:10px}
+.main{padding-top:19px;max-width:1500px}
+.page-heading{margin-bottom:16px;gap:13px}.page-heading h1{font-size:clamp(26px,3vw,38px)}
+.page-heading .kicker{margin-bottom:5px}.page-desc{margin-top:6px}
+.card{padding:17px}.section{margin-top:15px}.grid{gap:12px}
+.stat{padding:14px 16px;gap:4px}.stat-num{font-size:clamp(22px,2.3vw,31px)}
+.section-head{margin-bottom:10px}.section-head h2{font-size:19px}
+.list-row{padding:10px 12px;gap:9px}.empty{padding:20px}
+.progress-home-lead{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;align-items:stretch}
+.progress-hero{min-height:170px;margin:0;padding:20px 22px;grid-template-columns:minmax(0,1.25fr) minmax(84px,.65fr);border-radius:18px}
+.progress-hero h2{font-size:clamp(24px,3vw,35px);letter-spacing:-.055em;line-height:1.07}
+.progress-hero p{margin-top:7px;font-size:13px;line-height:1.4}
+.progress-hero .hero-links{margin-top:13px;gap:6px}.progress-hero .hero-links a{min-height:36px;padding:7px 10px;font-size:12px}
+.progress-hero .ring{width:clamp(80px,9vw,126px);height:clamp(80px,9vw,126px);padding:8px}
+.progress-hero .ring strong{font-size:clamp(23px,2.5vw,36px)}
+.progress-hero .hero-art p{font-size:11px;text-align:center}
+.today-focus .list{gap:6px}.today-focus>.small{margin-top:8px}
+.progress-home-secondary{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.progress-home-secondary>:is(.card,.section){margin:0}
+.progress-home-secondary .quick-head{gap:8px}
+.progress-disclosure{padding:0;overflow:clip}
+.progress-disclosure>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:15px 17px;min-height:64px}
+.progress-disclosure>summary::-webkit-details-marker{display:none}
+.progress-disclosure>summary:focus-visible{outline:3px solid var(--focus);outline-offset:-4px;border-radius:var(--radius)}
+.progress-disclosure>summary span:first-child{min-width:0;display:grid;gap:2px}
+.progress-disclosure>summary strong{font-size:15px;letter-spacing:-.015em}
+.progress-disclosure>summary small{line-height:1.35}
+.progress-disclosure-chevron{color:var(--muted);transition:transform .2s}
+.progress-disclosure[open] .progress-disclosure-chevron{transform:rotate(90deg)}
+.progress-disclosure[open]>summary{border-bottom:1px solid var(--line)}
+.progress-disclosure-body{padding:14px 17px}
+.progress-disclosure-body>.card{box-shadow:none;margin-top:0}.progress-disclosure-body>.section:first-child{margin-top:0}
+.progress-disclosure-toolbar{justify-content:flex-end;margin-bottom:10px}
+.study-overview{display:grid;grid-template-columns:1fr minmax(0,.9fr);gap:12px;align-items:stretch}
+.study-overview .period-panel{margin:0;min-width:0;align-items:center}
+.study-focus{display:flex;justify-content:space-between;align-items:center;gap:12px;border-left:3px solid var(--accent)}
+.study-focus h2{font-size:clamp(18px,2.2vw,24px)}
+.study-focus .kicker{margin-bottom:4px}.study-focus .small{margin-top:6px}
+.study-primary .study-row .shelf{gap:5px}
+.study-primary .study-row .shelf button[data-act=study-check][data-value=true]{background:var(--good-bg);border-color:var(--positive);color:var(--positive)}
+[data-view=saude] .health-tabs{gap:7px;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding-bottom:4px}
+[data-view=saude] .health-tabs button{flex:0 0 auto;white-space:nowrap}
+[data-view=saude] .health-date{padding:12px 16px;margin:5px 0 12px}
+[data-view=saude] .health-quick-grid{margin-top:12px;gap:9px}
+[data-view=saude] .health-quick{padding:12px 10px;min-height:65px}
+[data-view=saude] .health-explorer{grid-template-columns:minmax(300px,1fr) minmax(0,1.06fr);gap:12px}
+[data-view=saude] .health-explorer .card{padding:16px}
+[data-view=saude] .health-explorer .body-stage{min-height:290px}
+.remember-device{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;margin:14px 0}
+.remember-device input{width:19px;min-height:19px;height:19px;accent-color:var(--accent);margin:1px 0 0;flex:none}
+.remember-device span{display:grid;gap:2px}.remember-device small{font-size:11px}
+@media(max-width:1050px){.progress-home-lead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.progress-hero{padding:16px}.progress-home-secondary{grid-template-columns:1fr}.study-overview{grid-template-columns:1fr}.progress-home-lead .today-focus .list-row>.badge{display:none}}
+@media(max-width:700px){
+ .main{padding-top:14px}.card{padding:14px}.page-heading h1{font-size:30px}.page-desc{font-size:13px}
+ .main[data-view=inicio] .heading-actions,.main[data-view=estudos] .heading-actions{justify-content:flex-start}
+ .progress-home-lead{grid-template-columns:1fr;gap:10px}.progress-hero{padding:18px;grid-template-columns:1fr 105px;min-height:156px}
+ .progress-hero .hero-art{align-self:center}.progress-hero h2{font-size:25px}.progress-hero .ring{width:89px;height:89px}
+ .progress-hero .hero-links{gap:5px}.progress-hero .hero-links a{font-size:11px;min-height:40px}
+ .progress-home-lead .today-focus .list-row>.badge{display:inline-flex}
+ .progress-disclosure>summary{padding:14px;min-height:59px}.progress-disclosure-body{padding:11px 12px}
+ .overview-stats .stat{padding:12px;min-height:90px}.overview-stats .stat-title{font-size:11px}.overview-stats .stat-num{font-size:22px}
+ .study-focus{padding:14px}.study-focus .primary{min-height:44px}
+ [data-view=saude] .health-explorer{grid-template-columns:1fr}
+ [data-view=saude] .health-tabs{margin-right:-4px}.health-tabs button{min-height:40px}
+ [data-view=saude] .health-quick-grid{grid-template-columns:1fr 1fr}
+ [data-view=saude] .health-quick{min-height:60px;padding:10px 8px}
+ .remember-device input{width:21px;height:21px}
+ .progress-home-lead .today-focus .list-row .icon-btn{min-height:40px}
+}
+@media(max-width:380px){.progress-hero{grid-template-columns:1fr 82px;padding:14px}.progress-hero .ring{width:76px;height:76px}.progress-hero .hero-links a{padding:6px}.progress-home-lead .today-focus .list-row>.badge{display:none}}
+@media(prefers-reduced-motion:reduce){.progress-disclosure-chevron,.progress-hero,.study-focus{transition:none!important;animation:none!important}}
+
+/* Real 3D atlas; visible fallback when loading or unsupported. */
+.body-mode-switch{display:flex;justify-content:center;gap:6px}
+#muscle3d-status:empty{display:none}
+#muscle3d-status{color:var(--muted);text-align:center}
+#muscle3d-container{min-width:0;border-radius:18px}
+#muscle3d-container .muscle-3d-view>div:first-child{border:1px solid var(--line)}
+@media(max-width:700px){.body-mode-switch button{flex:1;min-height:40px}}
+@media(max-width:700px){
+ .progress-hero .hero-art{display:grid;justify-items:center;text-align:center;gap:6px;min-width:0}
+ .progress-hero .hero-art .ring{flex:none;aspect-ratio:1;width:89px;height:89px}
+ .progress-hero .hero-art p{max-width:100%;font-size:10px;line-height:1.3}
+}
