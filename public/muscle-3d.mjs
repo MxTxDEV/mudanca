@@ -5,7 +5,7 @@ export const ANATOMY_GROUP_MAP=Object.freeze({
  shoulders:'shoulders',biceps:'biceps',triceps:'triceps',forearms:'forearms',
  abdominals:'core',quadriceps:'quads',hamstrings:'hamstrings',glutes:'glutes',calves:'calves'
 });
-export const groupForMesh=extras=>ANATOMY_GROUP_MAP[extras?.group]||null;
+export const groupForMesh=extras=>Object.hasOwn(ANATOMY_GROUP_MAP,extras?.group)?ANATOMY_GROUP_MAP[extras.group]:null;
 const asset=new URL('./assets/anatomy/progress-muscles.glb',import.meta.url).href;
 const labels={chest:'Peito',back:'Costas',shoulders:'Ombros',biceps:'Bíceps',triceps:'Tríceps',forearms:'Antebraços',core:'Abdômen',quads:'Quadríceps',hamstrings:'Posteriores da coxa',glutes:'Glúteos',calves:'Panturrilhas'};
 let singleton=null, libraryPromise=null, meshPromise=null;
@@ -68,7 +68,7 @@ function createView(){
  let options={},lastSide='front',yaw=0,pitch=0,zoom=1,renderer=null,scene=null,camera=null,THREE=null,meshes=[],observer=null,frame=0,disposed=false,ready=false,failed=false,center=null,size=null;
  const pointers=new Map();let moved=false,startDist=0,startZoom=1;
  function draw(){
-  frame=0;if(!renderer||!root.isConnected)return;
+  frame=0;if(!renderer||!ready||!root.isConnected)return;
   const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
   renderer.setSize(w,h,false);const aspect=w/h;
   // Fit full body to the narrowest viewport. Pan is not permitted, rotate/zoom only.
