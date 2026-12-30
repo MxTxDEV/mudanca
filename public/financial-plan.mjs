@@ -3,10 +3,11 @@ export const budgetMeta={essential:'Essenciais',snacks:'Lanches e refeições fo
 export const defaultPlan={salary:0,essential:40,snacks:5,optional:5,buffer:5,goal:10000000,monthlyTarget:0,essentialsMonthly:0};
 export const normalizeCategory=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function budgetBucket(tx){
- const c=normalizeCategory(tx.category),t=normalizeCategory(tx.title);
+ const c=normalizeCategory(tx.category),t=normalizeCategory([tx.title,tx.merchant?.name??tx.merchant].filter(Boolean).join(' '));
  if(/padaria|cafeteria|lanchonete|lanche|restaurante|pizzaria/.test(t)&&!/transfer|pix|pagamento de fatura/.test(c))return 'snacks';
  if(/lanche|restaurante|alimentacao fora|eating out|restaurant|fast food/.test(c))return 'snacks';
- if(/supermercado|grocer|moradia|aluguel|energia|agua|internet|telecom|transport|combustivel|gas station|fuel|saude|health|farmacia|educacao|education|servicos digitais|digital services|trabalho/.test(c))return 'essential';
+ if(/assinaturas digitais/.test(c)){if(/anthropic|claude|eleven\s*labs|openai|chatgpt|hostinger|vercel|github/.test(t))return 'essential';return 'optional'}
+ if(/supermercado|grocer|moradia|aluguel|energia|agua|internet|telefone|telecom|academia|gym|transport|combustivel|gas station|fuel|saude|health|farmacia|educacao|education|servicos digitais|digital services|trabalho/.test(c))return 'essential';
  if(/compras|shopping|roupa|clothing|eletronico|electronic|lazer|entertainment|casa e utilidades/.test(c))return 'optional';
  if(/imprevisto|emergencia/.test(c))return 'buffer';
  return 'review';
@@ -21,7 +22,7 @@ export function planFor(profile,rows,include,commitments=0){
 }
 export function portfolio(banking={},manual=[]){
  const rows=[],reserveItems=new Set();
- for(const a of banking.accounts??[]){if(a.type!=='BANK')continue;for(const r of a.reserves??[]){if(!Number.isFinite(r.amount)||r.amount<0)continue;rows.push({name:r.name,bank:a.bank??a.label,amount:r.amount,kind:'Cofrinho',stale:!!a.stale});if(a.itemKey)reserveItems.add(a.itemKey);}}
+ for(const a of banking.accounts??[]){if(a.type!=='BANK')continue;for(const r of a.reserves??[]){if(r.blocked===true||!Number.isFinite(r.amount)||r.amount<0)continue;rows.push({name:r.name,bank:a.bank??a.label,amount:r.amount,kind:'Cofrinho',stale:!!a.stale});if(a.itemKey)reserveItems.add(a.itemKey);}}
  const omitted=[];
  for(const g of banking.investmentGroups??[]){for(const x of g.positions??[]){if(!Number.isFinite(x.balance)||x.balance<0)continue;const row={name:x.name,bank:g.bank,amount:x.balance,kind:'Aplicação',stale:g.status==='stale'};if(reserveItems.has(g.itemKey))omitted.push(row);else rows.push(row);}}
  for(const x of manual)rows.push({name:x.name,bank:x.bank,amount:x.amount,kind:'Manual',id:x.id,stale:false});

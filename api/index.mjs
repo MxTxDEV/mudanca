@@ -49,7 +49,7 @@ export function createHandler({store,origin,secure=true,cronSecret='',fetchBank=
   const b=await body(req);
   await store.update(s=>{if(!validSession(s,token)||s.account.mustChange)throw err(401,'Sessão expirada.');if(s.banking?.lastAttempt&&Date.now()-Date.parse(s.banking.lastAttempt)<60000)throw err(429,'Aguarde um minuto antes de reconfigurar.');const prior=s.banking,keep=prior?.clientSecret&&!b.clientId&&!b.clientSecret;
    const c=configFrom(keep?{...b,clientId:prior.clientId,clientSecret:prior.clientSecret}:b);
-   if(keep){c.accounts=(prior.accounts??[]).filter(a=>!a.itemKey||c.items.some(i=>hashToken(i)===a.itemKey)).map(a=>({...a,stale:true}));c.lastSync=null;}
+   if(keep){c.accounts=(prior.accounts??[]).filter(a=>!a.itemKey||c.items.some(i=>hashToken(i)===a.itemKey)).map(a=>({...a,stale:true}));c.investmentGroups=(prior.investmentGroups??[]).filter(g=>c.items.some(i=>hashToken(i)===g.itemKey)).map(g=>({...g,status:'stale',transactionsStatus:'stale'}));c.loanGroups=(prior.loanGroups??[]).filter(g=>c.items.some(i=>hashToken(i)===g.itemKey)).map(g=>({...g,status:'stale'}));c.lastSync=null;}
    s.banking=c;bankAudit(s,'Configurou conexão Open Finance')});
   const result=await syncBank(token);return send(200,result);
  }
