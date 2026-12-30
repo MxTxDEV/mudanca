@@ -755,3 +755,19 @@ button[data-ux-pending=true]::after{content:"";position:absolute;width:14px;heig
 button.check[data-optimistic="yes"]{background:color-mix(in srgb,#19a87b 25%,var(--card));border-color:#19a87b;color:#147a5a}
 button.check[data-optimistic="no"]{background:color-mix(in srgb,#df5964 12%,var(--card));border-color:var(--line)}
 .ux-working-limit{display:block;color:inherit;opacity:.78;font-size:.68rem;margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* Compact progressive details for individual bank products. */
+.pf-bank-overview {display:grid;gap:12px}
+.pf-bank-group {padding:14px}
+.pf-bank-group>header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.pf-bank-group h3 {margin:0}
+.pf-bank-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;align-items:start}
+.pf-bank-cards .finance-account {min-width:0;padding:12px;box-shadow:none;border:1px solid var(--line)}
+.pf-bank-cards .finance-account header h3 {font-size:1rem}
+.pf-bank-more summary {cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.pf-bank-more .pf-list-row {gap:8px;align-items:flex-start}
+.pf-bank-more .pf-list-row span {min-width:0;overflow-wrap:anywhere}
+.pf-bank-more .pf-list-row strong {text-align:right;overflow-wrap:anywhere}
+.pf-bank-more h4 {margin:12px 0 5px}
+.pf-bank-more .finance-reserve {padding:8px 0}
+@media (max-width:600px){.pf-bank-group{padding:10px}.pf-bank-cards{grid-template-columns:minmax(0,1fr)}}
