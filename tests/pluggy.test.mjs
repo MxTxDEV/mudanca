@@ -24,17 +24,17 @@ test('API reads authorized item, account, pages only; preserves manual categorie
  if(u.pathname==='/accounts')return Response.json({results:[{id:account,type:'CREDIT',name:'Card',balance:12.35}],totalPages:1});
  if(u.searchParams.has('after'))return Response.json({results:[{...tx,id:'30000000-0000-4000-8000-000000000002'}],next:null});
  return Response.json({results:[tx],next:'?accountId='+account+'&after=abc'})};
- const snap=await fetchSnapshot(c,mock,date);assert.equal(snap.transactions.length,2);assert.equal(calls.length,8);assert.equal(snap.loanGroups[0].loans[0].outstanding,50000);assert.equal(snap.loanGroups[0].loans[0].cet,0.29);assert.equal(snap.investmentGroups[0].positions[0].balance,10025);assert.equal(snap.accounts[0].bills[0].amount,50000);
+ const snap=await fetchSnapshot(c,mock,date);assert.equal(snap.transactions.length,2);assert.equal(calls.length,12);assert.equal(snap.loanGroups[0].loans[0].outstanding,50000);assert.equal(snap.loanGroups[0].loans[0].cet,0.29);assert.equal(snap.investmentGroups[0].positions[0].balance,10025);assert.equal(snap.accounts[0].bills[0].amount,50000);
  const s=seedState({email:'fixture@example.test',hash:passwordHash('fixture-password-123')});s.banking=c;
  assert.equal(mergeSnapshot(s,snap),2);const id=s.finance[0].id;mutate(s,{entity:'finance',op:'save',data:{id,category:'Alimentação',reason:'Café',excluded:false}});
  assert.equal(mergeSnapshot(s,snap),0);assert.equal(s.finance[0].reason,'Café');assert.equal(s.finance[0].category,'Alimentação');
  assert.equal(mergeSnapshot(s,{...snap,transactions:[snap.transactions[0]]}),0);assert.equal(s.finance[1].missing,true);assert.ok(!JSON.stringify(visible(s)).includes('fixture-secret'));assert.equal(publicBank(s).connected,true);
  assert.throws(()=>mutate(s,{entity:'finance',op:'delete',data:{id}}));
 });
-test('invalid credentials, arbitrary item path and expired consent reject',async()=>{
+test('invalid credentials and arbitrary item path reject; expired consent reports diagnostics',async()=>{
  assert.throws(()=>configFrom({clientId:'fixture',clientSecret:'fixture-secret',items:['https://example.org'],from:date}));
  const c=configFrom({clientId:'fixture',clientSecret:'fixture-secret',items:[item],from:date});
- await assert.rejects(fetchSnapshot(c,async u=>Response.json(u.endsWith('/auth')?{apiKey:'fixture-key'}:{status:'LOGIN_ERROR'}),date),/renovada/);
+ const snap=await fetchSnapshot(c,async u=>Response.json(u.endsWith('/auth')?{apiKey:'fixture-key'}:{status:'LOGIN_ERROR',executionStatus:'USER_AUTHORIZATION_EXPIRED'}),date);assert.equal(snap.connections[0].status,'needs_authorization');assert.equal(snap.failures[0].code,'USER_AUTHORIZATION_EXPIRED');
 });
 test('one failed bank connection does not block successful bank data',async()=>{
  const second='10000000-0000-4000-8000-000000000002',c=configFrom({clientId:'fixture',clientSecret:'fixture-secret',items:[item,second],from:date});

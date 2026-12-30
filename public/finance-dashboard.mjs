@@ -1,19 +1,73 @@
 import {budgetBucket,budgetKeys,normalizeCategory,portfolio,defaultPlan} from './financial-plan.mjs';
 // Values in cents. Explicitly distinguish a bank statement, an estimated open bill, and payment confirmation.
-export function monthlyBills(banking={},rows=[],month,now){
- const cards=(banking.accounts??[]).filter(a=>a.type==='CREDIT'&&(!a.subtype||a.subtype==='CREDIT_CARD'));
+// Normalize only recognizable institution names/aliases; preserve all other bank names.
+export function institutionKey(...values){
+ const s=normalizeCategory(values.filter(Boolean).join(' '));
+ if(/nu pagamentos|nubank|nu financeira/.test(s))return 'nubank';
+ if(/sicoob|sicob|banco cooperativo do brasil|bancoob/.test(s))return 'sicoob';
+ if(/pic\s*pay/.test(s))return 'picpay';
+ if(/mercado\s*pago/.test(s))return 'mercado pago';
+ if(/banco inter|inter medium|^inter(?:\s|$)/.test(s))return 'inter';
+ return normalizeCategory(values.find(Boolean)??'Instituição não identificada').split(' · ')[0]||'instituicao nao identificada';
+}
+export function institutionLabel(value,...rest){const key=institutionKey(value,...rest);return ({nubank:'Nubank',sicoob:'Sicoob',picpay:'PicPay',inter:'Inter','mercado pago':'Mercado Pago'})[key]??String(value??rest[0]??'Instituição não identificada').split(' · ')[0]}
+const cardType=a=>a.type==='CREDIT'&&(!a.subtype||a.subtype==='CREDIT_CARD');
+const dateGap=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/86400000);
+export function monthlyBills(banking={},rows=[],month,now,options={}){
+ const accounts=banking.accounts??[],cards=accounts.filter(cardType),upcoming=options.upcoming===true;
  const details=cards.map(a=>{
   const purchases=rows.filter(x=>x.accountKey===a.key&&x.card&&x.type==='expense'&&!x.excluded&&!x.missing&&x.date?.startsWith(month));const observed=purchases.reduce((n,x)=>n+x.amount,0);
-  const found=(a.bills??[]).filter(b=>b.due?.startsWith(month)).sort((x,y)=>y.due.localeCompare(x.due))[0];
-  if(found)return {account:a,observed,amount:found.amount,due:found.due,closing:found.closing,status:found.paymentStatus??'unknown',remaining:found.remaining??null,kind:'reported',stale:!!a.stale||a.billsStatus==='stale'};
-  // Without a bill issued by the institution, do not invent a closing cycle from purchase dates.
-  return {account:a,observed,amount:null,due:a.due?.startsWith(month)?a.due:null,kind:'unknown',status:'unknown',remaining:null,stale:!!a.stale};
+  const sorted=(a.bills??[]).filter(b=>b.due&&Number.isFinite(b.amount)).sort((x,y)=>x.due.localeCompare(y.due));
+  const future=sorted.find(b=>b.due>=now&&dateGap(now,b.due)<=60&&b.paymentStatus!=='settled');
+  const selected=sorted.filter(b=>b.due?.startsWith(month)).at(-1);
+  const latest=sorted.at(-1);
+  const found=upcoming?(future??(selected&&selected.paymentStatus!=='settled'?selected:null)):selected;
+  if(found)return {account:a,observed,amount:found.amount,due:found.due,closing:found.closing,status:found.paymentStatus??'unknown',remaining:found.remaining??null,kind:'reported',stale:!!a.stale||a.billsStatus==='stale',minimum:found.minimum??null,latest};
+  return {account:a,observed,amount:null,due:upcoming?a.due??null:a.due?.startsWith(month)?a.due:null,kind:'unknown',status:'unknown',remaining:null,stale:!!a.stale,latest:latest??null,observedOpen:a.observedOpen??null};
  });
  const reported=details.filter(d=>Number.isFinite(d.amount));
  const total=reported.reduce((n,d)=>n+Math.max(0,d.amount),0);
  const remainingKnown=reported.filter(d=>Number.isFinite(d.remaining));
  const paid=reported.filter(d=>d.status==='settled').reduce((n,d)=>n+Math.max(0,d.amount),0);
- return {details,total,paid,known:reported.length,remaining:remainingKnown.reduce((n,d)=>n+d.remaining,0),remainingKnown:remainingKnown.length,partial:!cards.length||reported.length!==cards.length||details.some(d=>d.stale)||banking.status!=='synced',openPurchases:rows.filter(x=>x.card&&x.type==='expense'&&!x.excluded&&!x.missing&&x.date?.startsWith(month)&&x.date<=now).reduce((n,x)=>n+x.amount,0)};
+ const groups=new Map();
+ const groupFor=(...labels)=>{const key=institutionKey(...labels);if(!groups.has(key))groups.set(key,{key,bank:institutionLabel(...labels),cards:[],accounts:[],connections:[],reference:null});return groups.get(key)};
+ for(const bank of options.watchedBanks??[])groupFor(bank);
+ for(const a of accounts)groupFor(a.bank??a.label,a.name).accounts.push(a);
+ for(const c of banking.connections??[])if(c.bank)groupFor(c.bank).connections.push(c);
+ for(const d of details)groupFor(d.account.bank??d.account.label,d.account.name).cards.push(d);
+ for(const r of options.references??[]){
+  const g=groupFor(r.bank);
+  // No due date was supplied: show recent owner estimates in the current/upcoming
+  // view only. Never add to an issued invoice from the same institution.
+  if(upcoming&&dateGap(r.asOf,now)>=0&&dateGap(r.asOf,now)<=35&&!g.cards.some(d=>d.kind==='reported'&&!d.stale&&d.due>=r.asOf))g.reference=r;
+ }
+ let referenceMin=0,referenceMax=0,referenceCount=0,estimatedOpen=0,estimatedOpenCount=0;
+ for(const g of groups.values()){
+  const known=g.cards.filter(d=>d.kind==='reported');
+  g.confirmed=known.filter(d=>!d.stale).reduce((n,d)=>n+Math.max(0,d.amount),0);
+  g.reported=known.length;
+  g.unpaid=known.filter(d=>d.status!=='settled'&&!d.stale).reduce((n,d)=>n+Math.max(0,d.amount),0);
+  if(g.reference){referenceMin+=g.reference.min;referenceMax+=g.reference.max;referenceCount++;g.unpaid=0}
+  else if(upcoming){
+   for(const d of g.cards){const x=d.observedOpen;if(d.kind!=='reported'&&x&&Number.isFinite(x.amount)&&x.amount>0&&!x.stale&&x.due>=now){estimatedOpen+=x.amount;estimatedOpenCount++}}
+  }
+  g.balanceStatus=g.accounts.length||g.connections.length?'linked':'not-returned';
+ }
+ const currentConfirmed=[...groups.values()].reduce((n,g)=>n+g.unpaid,0),currentConfirmedCount=[...groups.values()].filter(g=>!g.reference&&g.cards.some(d=>d.kind==='reported'&&!d.stale&&d.status!=='settled')).length;
+ return {details,groups:[...groups.values()],total,paid,known:reported.length,remaining:remainingKnown.reduce((n,d)=>n+d.remaining,0),remainingKnown:remainingKnown.length,partial:!cards.length||reported.length!==cards.length||details.some(d=>d.stale)||banking.status!=='synced'||referenceCount>0||[...groups.values()].some(g=>g.balanceStatus==='not-returned'),openPurchases:rows.filter(x=>x.card&&x.type==='expense'&&!x.excluded&&!x.missing&&x.date?.startsWith(month)&&x.date<=now).reduce((n,x)=>n+x.amount,0),upcoming,currentConfirmed,currentConfirmedCount,referenceCount,referenceMin,referenceMax,estimatedOpen,estimatedOpenCount,combinedMin:currentConfirmed+referenceMin+estimatedOpen,combinedMax:currentConfirmed+referenceMax+estimatedOpen};
+}
+export function liquidBalances(banking={},watched=[]){
+ const groups=new Map(),get=(...names)=>{const key=institutionKey(...names);if(!groups.has(key))groups.set(key,{key,bank:institutionLabel(...names),accounts:[],known:0,total:0,available:0,stale:false});return groups.get(key)};
+ for(const n of watched)get(n);
+ for(const a of banking.accounts??[]){
+  const g=get(a.bank??a.label,a.name);
+  if(a.type!=='BANK')continue;
+  const amount=Number.isFinite(a.spendableBalance)?a.spendableBalance:Number.isFinite(a.availableBalance)?a.availableBalance:Number.isFinite(a.balance)?a.balance:null;
+  g.accounts.push({...a,amount});if(amount!==null){g.known++;g.total+=amount;g.available+=Math.max(0,amount)};g.stale||=!!a.stale;
+ }
+ for(const a of banking.connections??[])if(a.bank)get(a.bank);
+ const groupsList=[...groups.values()];
+ return {groups:groupsList,total:groupsList.reduce((n,g)=>n+g.available,0),known:groupsList.reduce((n,g)=>n+g.known,0),partial:banking.status!=='synced'||groupsList.some(g=>!g.known||g.stale)};
 }
 export function debtOverview(banking={},external=[]){
  const loans=(banking.loanGroups??[]).flatMap(g=>(g.loans??[]).map(l=>({...l,bank:g.bank,kind:'bank',stale:g.status==='stale'})));
@@ -24,7 +78,8 @@ export function debtOverview(banking={},external=[]){
 const fixedPatterns={claude:/anthropic|claude/,internet:/internet residencial|banda larga|provedor|internet fibra/,vivo:/\bvivo\b|telefonica/,youtube:/youtube|yt premium/,eleven:/eleven\s*labs|elevencreative/,chatgpt:/openai|chatgpt/,googleai:/google\s*(one|ai pro)/};
 const merchantText=x=>normalizeCategory([x.title,x.merchant?.name??x.merchant,x.category].filter(Boolean).join(' '));
 export function fixedCosts(rows,month,include,templates=[]){
- const known=templates.filter(t=>fixedPatterns[t.key]).map(t=>{
+ const applicable=templates.filter(t=>fixedPatterns[t.key]);
+ const known=applicable.filter(t=>!t.disabled).map(t=>{
    const matches=rows.filter(x=>x.type==='expense'&&include(x)&&fixedPatterns[t.key].test(merchantText(x))&&x.date<=month+'-31').sort((a,b)=>b.date.localeCompare(a.date));
    const current=matches.filter(x=>x.date.startsWith(month));
    const amount=current.length?current.reduce((n,x)=>n+x.amount,0):null;
@@ -33,7 +88,7 @@ export function fixedCosts(rows,month,include,templates=[]){
  });
  const recurring=new Map();
  for(const x of rows){
-  if(x.type!=='expense'||!include(x)||x.date>month+'-31'||known.some(t=>fixedPatterns[t.key].test(merchantText(x))))continue;
+  if(x.type!=='expense'||!include(x)||x.date>month+'-31'||applicable.some(t=>fixedPatterns[t.key].test(merchantText(x))))continue;
   const c=normalizeCategory(x.category),label=(typeof x.merchant==='string'?x.merchant:x.merchant?.name)||x.title;
   if(!label||!/assinaturas digitais|digital services|telecom|internet e telefone|subscription|video streaming|seguro|insurance/.test(c))continue;
   const key=normalizeCategory(label).replace(/\b\d{2,}\b/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim();
@@ -50,8 +105,17 @@ export function fixedCosts(rows,month,include,templates=[]){
 }
 const shift=(d,n)=>{const v=new Date(d+'T12:00:00Z');v.setUTCDate(v.getUTCDate()+n);return v.toISOString().slice(0,10)};
 export const weekStart=d=>shift(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7));
+export function weeklyExpenseDate(x,day){
+ if(x.card&&typeof x.purchaseDate==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(x.purchaseDate)&&x.purchaseDate<=day&&(x.installment==null||x.installment===1)){
+  // Card providers may report a purchase date and a future billing date for
+  // the first or only installment. Attribute that installment to purchase day.
+  return x.purchaseDate;
+ }
+ return x.date;
+}
 export function weeklyReview(rows,profile,day,include,coverageFrom=null,banking={}){
- const start=weekStart(day),end=shift(start,6),subset=rows.filter(x=>x.date>=start&&x.date<=end&&x.date<=day&&x.type==='expense'&&include(x));
+ const start=weekStart(day),end=shift(start,6);
+ const subset=rows.filter(x=>{const date=weeklyExpenseDate(x,day);return date&&date>=start&&date<=end&&date<=day&&x.type==='expense'&&include({...x,date});}).map(x=>({...x,budgetDate:weeklyExpenseDate(x,day)}));
  const caps=Object.fromEntries(budgetKeys.map(k=>[k,Math.round(profile.salary*profile[k]/100*12/52)]));
  const used=Object.fromEntries([...budgetKeys,'review'].map(k=>[k,0]));
  for(const x of subset)used[budgetBucket(x)]+=x.amount;
@@ -60,7 +124,7 @@ export function weeklyReview(rows,profile,day,include,coverageFrom=null,banking=
  // Remaining budget is not a deposit. Unclassified expenses reduce possible savings conservatively.
  const estimatedEconomy=Math.max(0,slack-used.review);
  const complete=end<day&&!!coverageFrom&&coverageFrom<=start&&banking.status==='synced'&&banking.connected&&!!banking.coverage?.through&&banking.coverage.through>=end;
- return {start,end,caps,used,estimatedEconomy,complete,expenses:subset.reduce((n,x)=>n+x.amount,0)};
+ return {start,end,caps,used,estimatedEconomy,complete,rows:subset,expenses:subset.reduce((n,x)=>n+x.amount,0)};
 }
 export function investmentDeposits(banking={},rows=[],start,end){
  // Prefer provider investment transaction records; otherwise count only unambiguous bank investment transfer metadata.

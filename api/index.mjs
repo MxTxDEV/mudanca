@@ -21,7 +21,7 @@ export function createHandler({store,origin,secure=true,cronSecret='',fetchBank=
   try{
    const snapshot=await fetchBank(c);
    return await store.update(s=>{if(s.banking?.version!==c.version)throw err(409,'Conexão alterada durante a sincronização.');const added=mergeSnapshot(s,snapshot);bankAudit(s,'Sincronizou contas Open Finance');return {status:s.banking.status,added}});
-  }catch(e){await store.update(s=>{if(s.banking?.version===c.version){s.banking.status='error';bankAudit(s,'Sincronização bancária indisponível')}});throw err(e.status??502,e.status?e.message:'Sincronização indisponível. Seus dados foram preservados.')}
+  }catch(e){await store.update(s=>{if(s.banking?.version===c.version){s.banking.status='error';s.banking.lastError={code:typeof e.code==='string'&&/^[A-Za-z0-9_:-]{1,64}$/.test(e.code)?e.code:'SYNC_FAILED',message:e.status?e.message:'Sincronização indisponível. Seus dados foram preservados.'};bankAudit(s,'Sincronização bancária indisponível')}});throw err(e.status??502,e.status?e.message:'Sincronização indisponível. Seus dados foram preservados.')}
  }
  return async(req,res)=>{
  const send=(status,obj,extra={})=>{res.writeHead(status,{...headers,...extra});res.end(JSON.stringify(obj))};
@@ -49,7 +49,7 @@ export function createHandler({store,origin,secure=true,cronSecret='',fetchBank=
   const b=await body(req);
   await store.update(s=>{if(!validSession(s,token)||s.account.mustChange)throw err(401,'Sessão expirada.');if(s.banking?.lastAttempt&&Date.now()-Date.parse(s.banking.lastAttempt)<60000)throw err(429,'Aguarde um minuto antes de reconfigurar.');const prior=s.banking,keep=prior?.clientSecret&&!b.clientId&&!b.clientSecret;
    const c=configFrom(keep?{...b,clientId:prior.clientId,clientSecret:prior.clientSecret}:b);
-   if(keep){c.accounts=(prior.accounts??[]).filter(a=>!a.itemKey||c.items.some(i=>hashToken(i)===a.itemKey)).map(a=>({...a,stale:true}));c.investmentGroups=(prior.investmentGroups??[]).filter(g=>c.items.some(i=>hashToken(i)===g.itemKey)).map(g=>({...g,status:'stale',transactionsStatus:'stale'}));c.loanGroups=(prior.loanGroups??[]).filter(g=>c.items.some(i=>hashToken(i)===g.itemKey)).map(g=>({...g,status:'stale'}));c.lastSync=null;}
+   if(keep){c.accounts=(prior.accounts??[]).filter(a=>!a.itemKey||c.items.some(i=>hashToken(i)===a.itemKey)).map(a=>({...a,stale:true}));c.investmentGroups=(prior.investmentGroups??[]).filter(g=>c.items.some(i=>hashToken(i)===g.itemKey)).map(g=>({...g,status:'stale',transactionsStatus:'stale'}));c.loanGroups=(prior.loanGroups??[]).filter(g=>c.items.some(i=>hashToken(i)===g.itemKey)).map(g=>({...g,status:'stale'}));c.connections=(prior.connections??[]).filter(g=>c.items.some(i=>hashToken(i)===g.itemKey)).map(g=>({...g,status:g.status==='needs_authorization'?g.status:'stale'}));c.lastSync=null;}
    s.banking=c;bankAudit(s,'Configurou conexão Open Finance')});
   const result=await syncBank(token);return send(200,result);
  }

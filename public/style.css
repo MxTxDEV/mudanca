@@ -668,3 +668,90 @@ button,a{touch-action:manipulation}
  [data-view="financeiro"] .period-today:disabled{display:none}
  [data-view="financeiro"] .pf-status-line{margin:8px 0}
 }
+
+/* Event-by-event financial market display; intentionally distinct from balance cards. */
+.pf-market{background:#101923;border:1px solid #273747;border-radius:15px;color:#e4ebf2;min-width:0;overflow:hidden}
+.pf-market-summary{display:grid;grid-template-columns:1.25fr repeat(2,1fr) auto;gap:14px;padding:17px 20px;border-bottom:1px solid #273747;align-items:center}
+.pf-market-summary>div{min-width:0;display:grid;gap:4px}.pf-market-summary span{font-size:11px;color:#a4b1bf}.pf-market-summary strong{font-size:clamp(14px,1.8vw,21px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#f1f5f9}
+.pf-market .expense{color:#fb6677}.pf-market .deposit{color:#3bd8a0}.pf-market-status{font-size:10px;color:#aec0ce;text-align:right}
+.pf-market-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;flex-wrap:wrap}
+.pf-market-ranges,.pf-market-nav{display:flex;align-items:center;gap:5px;min-width:0}.pf-market-nav span{font-size:11px;color:#b4c0cd;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-market-toolbar button{background:#1a2836;color:#c5d0da;border:1px solid #2f4255;border-radius:7px;padding:6px 10px;font-size:11px;line-height:1.25;min-height:31px;cursor:pointer;white-space:nowrap}
+.pf-market-toolbar button:hover,.pf-market-toolbar button.is-active{background:#30485d;color:#fff;border-color:#668096}.pf-market-toolbar button:disabled{opacity:.38;cursor:default}.pf-market-toolbar button:focus-visible{outline:2px solid #a1d2ff;outline-offset:2px}
+.pf-market-selected{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;min-height:90px;padding:8px 20px 11px;background:#121e2a;border-top:1px solid #273747;border-bottom:1px solid #273747}
+.pf-market-selected-kind{grid-column:1/-1;font-size:11px;font-weight:650}.pf-market-selected strong{font-size:14px;overflow-wrap:anywhere;line-height:1.35}.pf-market-selected-value{font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.pf-market-selected small{grid-column:1/-1;color:#a5b6c3;font-size:11px;overflow-wrap:anywhere}
+.pf-market-chart{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:0;padding:14px 10px 5px 16px;height:282px;min-width:0;contain:inline-size layout paint}
+.pf-market-axis{grid-column:2;grid-row:1;position:relative;border-left:1px solid #2e3b48;margin-bottom:18px;color:#a7bac7;font-size:10px;font-variant-numeric:tabular-nums}.pf-market-axis span{position:absolute;left:7px;transform:translateY(-50%);white-space:nowrap}
+.pf-market-pan{grid-column:1;grid-row:1;overflow-x:auto;overflow-y:hidden;min-width:0;padding:0 0 5px;overscroll-behavior-inline:contain;scrollbar-color:#465b6e #14212d;scrollbar-width:thin;position:relative}
+.pf-market-pan:focus-visible{outline:2px solid #a1d2ff;outline-offset:-2px}.pf-market-plot{height:252px;position:relative;background:linear-gradient(180deg,#101923,#111d29);width:100%}.pf-market-plot svg{display:block;overflow:hidden}
+.pf-market-gridline{stroke:#24323e;stroke-width:1}.pf-market-zero{stroke:#63798a;stroke-dasharray:4 5;stroke-width:1.25}.pf-market-candle.expense{fill:#fb526b}.pf-market-candle.deposit{fill:#22cf92}
+.pf-market-hits{position:absolute;inset:0}.pf-market-hit{position:absolute;top:0;height:100%;min-width:0!important;min-height:0!important;padding:0!important;margin:0;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;cursor:crosshair;transition:none!important}
+.pf-market-hit:hover,.pf-market-hit:focus-visible,.pf-market-hit.is-selected{background:#c0d9ec17!important;outline:none!important}.pf-market-hit:hover::after,.pf-market-hit:focus-visible::after,.pf-market-hit.is-selected::after{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #a5c5d7;opacity:.85;pointer-events:none}
+.pf-market-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px 13px;color:#b6c5d0;font-size:10px}.pf-market-legend span{display:inline-flex;align-items:center;gap:5px}.pf-market-legend i{width:9px;height:12px;border-radius:1px;display:inline-block}.pf-market-legend i.expense{background:#fb526b}.pf-market-legend i.deposit{background:#22cf92}.pf-market-legend small{margin-left:auto;color:#a5b6c3}.pf-market-empty{padding:38px 20px;text-align:center;color:#a9bccb;font-size:13px}
+.finance-bank-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));gap:12px;align-items:start;min-width:0}
+.finance-bank-card{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px;min-width:0;display:grid;gap:8px}.finance-bank-head{display:flex;align-items:center;gap:8px;padding:0 0 6px;min-width:0}.finance-bank-head>div:nth-child(2){min-width:0;flex:1}.finance-bank-head h3{font-size:15px;margin:0;overflow-wrap:anywhere}.finance-bank-head small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.finance-bank-head .badge{font-size:10px;white-space:nowrap}.finance-bank-logo{width:33px;height:33px;background:var(--shell);border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;flex:none}.finance-bank-logo svg{width:17px;height:17px}
+.finance-bank-kpi{display:grid;gap:3px;padding:9px 10px;background:var(--shell);border-radius:9px}.finance-bank-kpi small{color:var(--muted);font-size:10px}.finance-bank-kpi strong{font-size:19px;font-variant-numeric:tabular-nums}
+.finance-bank-card .finance-tx-compact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px 0;min-width:0}.finance-bank-card .tx-body strong{font-size:12px}.finance-bank-card .tx-body small{font-size:10px}.finance-bank-card .tx-tags .badge{font-size:10px;padding:3px 5px}.finance-bank-card .tx-value strong{font-size:12px}.finance-bank-card .tx-value .icon-btn{width:26px;height:26px}.finance-bank-card .tx-value .icon-btn svg{width:14px;height:14px}.finance-bank-card .finance-pagination{gap:4px;margin-top:0}.finance-bank-card .finance-pagination button{font-size:10px;padding:5px 6px;min-height:31px}.finance-bank-card .finance-pagination button svg{width:13px;height:13px}.finance-bank-empty{font-size:11px;color:var(--muted);padding:12px 0}.finance-bank-empty p{margin:0}
+@media(max-width:700px){.pf-market-summary{grid-template-columns:1fr 1fr;gap:10px;padding:12px 13px}.pf-market-summary>div:first-child{grid-column:1/-1}.pf-market-status{text-align:left;grid-column:1/-1}.pf-market-toolbar{padding:9px 10px;gap:6px}.pf-market-toolbar button{font-size:10px;padding:6px 8px}.pf-market-selected{padding:9px 12px;min-height:85px}.pf-market-chart{grid-template-columns:minmax(0,1fr) 64px;padding:10px 7px 3px 10px;height:275px}.pf-market-axis span{font-size:9px}.pf-market-legend{padding:9px 10px;gap:8px}.pf-market-legend small{margin-left:0;width:100%}}
+@media(max-width:360px){.pf-market-chart{grid-template-columns:minmax(0,1fr) 56px}.pf-market-axis span{font-size:8px;left:4px}.pf-market-selected-value{font-size:14px}.finance-bank-card{padding:10px}}
+
+/* Financeiro por instituição | informações da pessoa vêm apenas do endpoint privado. */
+.pf-bill-groups{max-height:unset;overflow:visible}
+.pf-bill-group{padding:8px 0;border-bottom:1px solid var(--line)}
+.pf-bill-group:last-child{border-bottom:0}
+.pf-bill-group h3{font-size:.88rem;margin:0}
+.pf-bill-group .row-between{gap:5px;flex-wrap:wrap}
+.pf-bill-group .badge{font-size:.67rem;white-space:normal}
+.pf-reference{padding:8px 10px;margin:7px 0;background:color-mix(in srgb,#d88b2b 12%,var(--card));border:1px solid color-mix(in srgb,#d88b2b 50%,var(--line));border-radius:8px}
+.pf-reference strong{display:block;font-size:1rem;font-variant-numeric:tabular-nums}
+.pf-reference small{display:block;margin-top:4px;color:var(--muted);font-size:.72rem}
+.pf-bill-group .pf-list-row{padding:7px 0}
+.pf-bills .pf-big{font-size:clamp(1.15rem,1.8vw,1.85rem);line-height:1.15}
+.pf-liquid{padding:14px}
+.pf-liquid-total{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.pf-liquid-total>span{font-size:.82rem;color:var(--muted)}
+.pf-liquid-total>strong{font-size:1.55rem;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.pf-liquid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px}
+.pf-liquid-bank{display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0;background:var(--panel,var(--card))}
+.pf-liquid-bank .row-between{flex-wrap:wrap;gap:6px}
+.pf-liquid-bank .badge{font-size:.65rem;white-space:normal}
+.pf-liquid-bank small{font-size:.72rem;color:var(--muted)}
+.pf-liquid-amount{font-size:1.25rem;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pf-summary-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-connection{border-bottom:1px solid var(--line);padding:10px 0}
+.pf-connection-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.75rem;padding-top:6px}
+@media(max-width:700px){.pf-liquid-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-summary-three{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-bills .pf-big{font-size:1.5rem}.pf-liquid-amount{font-size:1.05rem}}
+.pf-bill-compact{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pf-bill-compact>div{min-width:0}
+.pf-bill-compact small{display:block;margin-top:3px;font-size:.71rem;color:var(--muted)}
+.pf-bill-compact>strong{text-align:right;font-size:.92rem;max-width:57%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pf-estimate-amount{color:var(--muted);background:color-mix(in srgb,#d88b2b 13%,var(--card));border-radius:6px;padding:3px 5px}
+.pf-bill-more{font-size:.72rem;color:var(--muted);margin-top:5px}
+.pf-bill-more>summary{cursor:pointer;width:max-content;max-width:100%}
+.pf-bill-group .pf-list-row{font-size:.75rem}
+
+
+/* Responsive feedback, accessible validation and factual loading states */
+.ux-field-error{color:var(--bad-ink);font-weight:560;display:block;font-size:11px;line-height:1.35;margin-top:3px}
+.field [aria-invalid=true]{border-color:var(--bad-ink);box-shadow:0 0 0 1px var(--bad-ink)}
+.field [aria-invalid=true]:focus{outline-color:var(--bad-ink)}
+.ux-working{position:fixed;z-index:45;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--structure);color:white;box-shadow:var(--shadow);padding:11px 18px;border-radius:999px;max-width:calc(100vw - 28px);font-size:12px;white-space:normal;pointer-events:none}
+.ux-working[hidden]{display:none}
+button[data-ux-pending=true]{opacity:.85!important;position:relative;cursor:progress}
+button[data-ux-pending=true] svg{opacity:.3}
+button[data-ux-pending=true]::after{content:"";position:absolute;width:14px;height:14px;inset:50% auto auto 50%;margin:-7px 0 0 -7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:save-spin .65s linear infinite}
+.ux-skeleton{width:min(1100px,100%);padding:clamp(18px,4vw,55px);margin:auto;min-height:75vh}
+.ux-skeleton-brand{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:24px}.ux-skeleton-brand p{color:var(--muted);font-size:12px}
+.ux-skeleton-lines{display:grid;gap:16px}.ux-skeleton-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ux-skel{display:block;border:1px solid var(--line);background:linear-gradient(90deg,var(--panel) 20%,var(--card) 48%,var(--panel) 78%);background-size:220% 100%;border-radius:14px;animation:ux-shimmer 1.5s ease-in-out infinite}
+.ux-skeleton-cards .ux-skel{height:98px}.ux-skel-heading{height:31px;width:45%}.ux-skel-panel{height:140px}
+@keyframes ux-shimmer{0%{background-position:100% 0}100%{background-position:-120% 0}}
+.ux-load-error .card{display:grid;gap:13px;max-width:360px;width:calc(100vw - 30px);text-align:center}.ux-load-error .card button{justify-self:center}
+.personal-shell button:not(:disabled),.personal-shell a.side-link,.personal-shell a.mobile-nav-icon,.login-card button:not(:disabled),#modal button:not(:disabled){transition-duration:.1s}
+.personal-shell button:active:not(:disabled),.login-card button:active:not(:disabled),#modal button:active:not(:disabled){transform:scale(.96)}
+@media(max-width:800px),(max-width:950px) and (max-height:500px) and (pointer:coarse){.ux-working{bottom:calc(74px + env(safe-area-inset-bottom,0px))}.ux-skeleton-brand{display:grid;gap:8px}.ux-skeleton-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.ux-skeleton-cards .ux-skel:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.ux-skel,button[data-ux-pending=true]::after{animation:none!important}.personal-shell button,.personal-shell a,.login-card button,#modal button{transition:none!important}}
+/* Preview of a reversible daily check, with a confirmation spinner. */
+button.check[data-optimistic="yes"]{background:color-mix(in srgb,#19a87b 25%,var(--card));border-color:#19a87b;color:#147a5a}
+button.check[data-optimistic="no"]{background:color-mix(in srgb,#df5964 12%,var(--card));border-color:var(--line)}
+.ux-working-limit{display:block;color:inherit;opacity:.78;font-size:.68rem;margin-top:2px;font-variant-numeric:tabular-nums}

@@ -41,8 +41,10 @@ test('all account, bill, loan, transaction and investment cursor pages are retri
  if(u.pathname==='/v2/transactions'){
   const aid=u.searchParams.get('accountId');
   if(aid===cardId)return Response.json({results:[t(40,cardId,{date:shift(day,60),status:'PENDING'})],next:null});
-  if(!after){assert.equal(u.searchParams.get('dateFrom'),shift(day,-365));return Response.json({results:[t(41,bankId,{date:shift(day,-180)})],next:'?accountId='+bankId+'&after=t2'});}
-  return Response.json({results:[t(42,bankId),t(41,bankId,{date:shift(day,-180)})],next:null});
+  if(after)return Response.json({results:[t(41,bankId,{date:shift(day,-180)})],next:null});
+  if(u.searchParams.get('dateFrom')===shift(day,-365))return Response.json({results:[t(41,bankId,{date:shift(day,-180)})],next:'?accountId='+bankId+'&after=t2'});
+  if(u.searchParams.get('dateFrom')===shift(day,-45))return Response.json({results:[t(42,bankId)],next:null});
+  return Response.json({results:[],next:null});
  }
  if(u.pathname==='/v2/investments')return Response.json({results:[{id:after?investment2:investment,name:'Fixture '+(after?'B':'A'),balance:100,status:'ACTIVE'}],next:after?null:'?itemId='+item+'&after=i2'});
  if(u.pathname.includes('/transactions')&&u.pathname.startsWith('/v2/investments/')){

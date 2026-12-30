@@ -4,8 +4,10 @@ export const defaultPlan={salary:0,essential:40,snacks:5,optional:5,buffer:5,goa
 export const normalizeCategory=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 export function budgetBucket(tx){
  const c=normalizeCategory(tx.category),t=normalizeCategory([tx.title,tx.merchant?.name??tx.merchant].filter(Boolean).join(' '));
- if(/padaria|cafeteria|lanchonete|lanche|restaurante|pizzaria/.test(t)&&!/transfer|pix|pagamento de fatura/.test(c))return 'snacks';
+ if(!tx.categoryEdited&&/padaria|panificadora|cafeteria|lanchonete|lanche|restaurante|pizzaria|hamburguer|pastelaria|sorveteria|ifood|mcdonald|burger king/.test(t)&&!/pagamento de fatura|transferencia interna|same person/.test(c))return 'snacks';
  if(/lanche|restaurante|alimentacao fora|eating out|restaurant|fast food/.test(c))return 'snacks';
+ if(!tx.categoryEdited&&/tiktok shop|shopee|mercado livre|amazon marketplace|magazine luiza|aliexpress/.test(t))return 'optional';
+ if(!tx.categoryEdited&&/supermercado|hipermercado|mercearia|hortifruti|farmacia|drogaria/.test(t))return 'essential';
  if(/assinaturas digitais/.test(c)){if(/anthropic|claude|eleven\s*labs|openai|chatgpt|hostinger|vercel|github/.test(t))return 'essential';return 'optional'}
  if(/supermercado|grocer|moradia|aluguel|energia|agua|internet|telefone|telecom|academia|gym|transport|combustivel|gas station|fuel|saude|health|farmacia|educacao|education|servicos digitais|digital services|trabalho/.test(c))return 'essential';
  if(/compras|shopping|roupa|clothing|eletronico|electronic|lazer|entertainment|casa e utilidades/.test(c))return 'optional';
